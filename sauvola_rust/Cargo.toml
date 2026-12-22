@@ -1,0 +1,17 @@
+[package]
+name = "sauvola-ocr"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+license = "AGPL-3.0-only"
+publish = false
+
+[lib]
+name = "sauvola_ocr"
+crate-type = ["cdylib"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+# Panics must unwind into the C-boundary catch, never cross it.
+panic = "unwind"
