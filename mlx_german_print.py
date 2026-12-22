@@ -1,4 +1,4 @@
-"""MLX forward pass for UB Mannheim's german_print_best Kraken checkpoint.
+"""MLX forward pass for Mannheim German Print and Digitue Kraken checkpoints.
 
 Kraken handles line extraction and geometry. Use decode() for MLX greedy CTC
 or __call__() for full logits and the original PyTorch decoder.
@@ -33,12 +33,12 @@ def _direction(x, lengths, weights, backwards):
     return mx.stack(states, axis=1)
 
 
-def vocabulary(codec):
-    if len(codec) != 283 or any(len(v) != 1 for v in codec.values()):
-        raise ValueError('German Print requires one label per vocabulary entry')
+def vocabulary(codec, classes):
+    if classes not in (250, 284) or len(codec) != classes-1 or any(len(v) != 1 for v in codec.values()):
+        raise ValueError('Expected one codec entry per nonblank output')
     chars = {v[0]: char for char, v in codec.items()}
-    if set(chars) != set(range(1, 284)):
-        raise ValueError('Expected contiguous labels 1..283 with CTC blank 0')
+    if set(chars) != set(range(1, classes)):
+        raise ValueError('Expected contiguous labels with CTC blank 0')
     return chars
 
 
@@ -72,10 +72,10 @@ def greedy_ctc(logits, sizes, chars, mark=None):
 
 class GermanPrint:
     def __init__(self, net, precision='float32'):
-        if net.input != (1, 1, 120, 0) or net.nn.O_18.lin.out_features != 284:
-            raise ValueError('Expected german_print_best.mlmodel')
+        if net.input != (1, 1, 120, 0):
+            raise ValueError('Expected a 120-pixel grayscale input')
         self.dtype = {'float32': mx.float32, 'float16': mx.float16}[precision]
-        self.chars = vocabulary(net.codec.c2l)
+        self.chars = vocabulary(net.codec.c2l, net.nn.O_18.lin.out_features)
         params = net.nn.state_dict()
 
         def param(key):
@@ -115,7 +115,7 @@ class GermanPrint:
             raise ValueError(f'Unexpected weight format in {path}')
         weights = tree_unflatten(list(tensors.items()))
         obj = cls.__new__(cls)
-        obj.chars = vocabulary(json.loads(metadata['codec']))
+        obj.chars = vocabulary(json.loads(metadata['codec']), weights['output'][1].shape[0])
         obj.convs = weights['convs']
         obj.lstms = weights['lstms']
         obj.output = weights['output']
