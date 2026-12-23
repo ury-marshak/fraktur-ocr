@@ -4,7 +4,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from skimage.morphology import skeletonize
-from eynollah_lines import starts,predict
+from eynollah_lines import blended_scores, predict
 
 
 def runtime():
@@ -36,20 +36,11 @@ def infer(model,gray,kind):
     return region_mask(gray, kind, inp.shape[1:3], lambda tile: model.run(None, {inp.name: tile[None]})[0][0])
 
 
-def region_mask(gray, kind, size, predict_tile):
+def region_mask(gray, kind, size, predict_tile, batch_size=1):
     h, w = size
     width=max(1200,w);height=round(gray.shape[0]*width/gray.shape[1])
     im=cv2.resize(gray,(width,height),interpolation=cv2.INTER_AREA)
-    weights=np.zeros(im.shape,'f');scores=None
-    window=np.maximum(.001,np.outer(np.hanning(h),np.hanning(w))).astype('f')
-    for y in starts(height,h):
-        for x in starts(width,w):
-            rect=np.s_[y:y+h,x:x+w]
-            tile=cv2.cvtColor(im[rect],cv2.COLOR_GRAY2RGB).astype('f')/255
-            pred=predict_tile(tile)
-            if scores is None:scores=np.zeros((*im.shape,pred.shape[-1]),'f')
-            scores[rect]+=pred*window[:,:,None];weights[rect]+=window
-    scores/=weights[:,:,None]
+    scores = blended_scores(im, size, predict_tile, batch_size)
     assert np.allclose(scores.sum(2),1,atol=.001)
     classes=scores.argmax(2)
     if kind=='main':

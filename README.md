@@ -12,7 +12,7 @@ Run from the project root after the German Print setup below and the additional 
 
 Pass multiple page paths with distinct stems to reuse the models. Each run replaces `lines.json` and `review.html` under `<output>/<stem>/`. The self-contained HTML shows masked, deskewed grayscale crops and highlights differences; uncheck **Conflicts only** to inspect agreements. JSON contains every line, zero-based IDs, region, approximate page box `[left, top, right, bottom]` in pixels, raw and normalized readings, half-open character spans in each normalized string and a `conflict_ids` index. Empty spans denote gaps. No automatic winner is chosen. Agreement does not guarantee correctness or detect missed lines. Reading order is geometric and should be checked on complex layouts.
 
-1. Enhance the full page and run B3 (Eynollah early regions plus text lines, fragment joining and deskew). Apply the same mask, transform and trim to the original grayscale page.
+1. Enhance the full page and run B3 using the fused FP32 Metal decoder (E3) by default (Eynollah early regions plus text lines, fragment joining and deskew). Apply the same mask, transform and trim to the original grayscale page.
 2. German Print uses enhanced crops, proportional Lanczos at height 120 and FP16 MLX, width-sorted batches of 96. Eynollah general 20250930 uses original gray, standard long-line splitting based on the enhanced crop, 5% white padding per side and nearest-neighbor fitting to 32 × 512. MLX runs a single grayscale pass and Rust decodes it. The optional TensorFlow baseline receives identical grayscale RGB tensors on both inputs.
 3. Compare after folding ſ to s, ⸗ to -, -- to —, collapsing whitespace, joining digits to ¼, ½ or ¾ and removing spaces around an em dash **only between digits**. Preserve the raw readings separately.
 
@@ -30,6 +30,8 @@ python3 fetch_ocr.py  # large archive; also contains other recognizers
 # MLX FP32 + Rust is the default. Requires Cargo/Rust 1.87+ and Apple command-line tools.
 bash build_ctc.sh
 python3 export_eynollah.py
+uv pip install --target tmp/layout-export onnx==1.24.0
+PYTHONPATH=tmp/layout-export python3 export_layout_mlx.py
 python3 -m unittest test_mlx_eynollah test_ocr_review
 ```
 

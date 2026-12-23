@@ -7,6 +7,9 @@ import numpy as np
 
 
 class LayoutNetwork:
+    # Optional replacement for the pinned graph after the bottleneck projection.
+    decode_features = None
+
     def __init__(self, kind, dtype=mx.float32):
         if kind not in ('main', 'textline'):
             raise ValueError(kind)
@@ -41,13 +44,17 @@ class LayoutNetwork:
             x = x + nn.gelu(dense(y, f'{i}.dense1'))
         return x.reshape(batch, h, w, 64)
 
-    def forward(self, rgb):
+    def forward(self, rgb, mark=None):
         if rgb.shape[1:] != (*self.size, 3):
             raise ValueError(f'Expected RGB tiles of size {self.size}')
         states = {0: mx.array(rgb).astype(self.dtype)}
         for i, op, inputs, args in self.ops:
             if i == 1158:
+                if mark:
+                    mark('encoder', states[181], *(states[k] for k in (159, 116, 87, 61, 0)))
                 states[1157] = self.transformer(states[181])
+                if mark:
+                    mark('transformer', states[1157])
             x = states[inputs[0]]
             if op == 'Conv':
                 y = mx.conv2d(x, self.w[f'{i}.w'], **args) + self.w[f'{i}.b']
@@ -70,7 +77,14 @@ class LayoutNetwork:
             else:
                 raise ValueError(op)
             states[i] = y
+            if i == 1159 and self.decode_features is not None:
+                return self.decode_features(y, [states[k] for k in (159, 116, 87, 61, 0)])
+            if mark and i in (1159, 1163, 1167, 1171, 1175, 1181):
+                mark(f'decoder_{i}', y)
         return states[1181]
 
+    def batch(self, tiles):
+        return np.asarray(self.forward(tiles))
+
     def __call__(self, tile):
-        return np.asarray(self.forward(tile[None]))[0]
+        return self.batch(tile[None])[0]

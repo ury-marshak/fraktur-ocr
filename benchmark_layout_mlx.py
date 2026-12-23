@@ -47,7 +47,7 @@ def measure(page, predict_tile, predict_regions):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('backend', choices=['cpu', 'mlx-fp32', 'mlx-fp16'])
+    parser.add_argument('backend', choices=['cpu', 'mlx-fp32', 'mlx-fp16', 'mlx-fused', 'mlx-split'])
     parser.add_argument('--year', default='*')
     args = parser.parse_args()
     layout = load_layout(args.backend)

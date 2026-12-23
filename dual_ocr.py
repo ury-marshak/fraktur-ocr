@@ -27,10 +27,17 @@ def load_layout(backend):
         opts.intra_op_num_threads = 5
         model = ort.InferenceSession('models/eynollah-main.onnx', opts, providers=['CPUExecutionProvider'])
         return cpu_tile, lambda gray: infer(model, gray, 'main')
-    from mlx_layout import LayoutNetwork
-    dtype = mx.float32 if backend == 'mlx-fp32' else mx.float16
-    main = LayoutNetwork('main', dtype)
-    return LayoutNetwork('textline', dtype), lambda gray: region_mask(gray, 'main', main.size, main)
+    if backend in ('mlx-fused', 'mlx-split'):
+        from layout_decoder import ExperimentalLayout
+        arm = 'E3' if backend == 'mlx-fused' else 'E5'
+        main = ExperimentalLayout('main', arm)
+        lines = ExperimentalLayout('textline', arm)
+    else:
+        from mlx_layout import LayoutNetwork
+        dtype = mx.float32 if backend == 'mlx-fp32' else mx.float16
+        main = LayoutNetwork('main', dtype)
+        lines = LayoutNetwork('textline', dtype)
+    return lines, lambda gray: region_mask(gray, 'main', main.size, main)
 
 
 def segment(source, layout):
@@ -106,8 +113,8 @@ def main():
     parser.add_argument('--eynollah', choices=['tensorflow', 'mlx', 'mlx-fp32'], default='mlx-fp32',
                         help='Eynollah backend: MLX FP32 (default), MLX FP16 (mlx), or TensorFlow')
     parser.add_argument('--ctc-threads', type=int, help='Rust worker count (default: 8)')
-    parser.add_argument('--layout', choices=['cpu', 'mlx-fp32', 'mlx-fp16'], default='cpu',
-                        help='Segmentation networks only; MLX layout is experimental')
+    parser.add_argument('--layout', choices=['cpu', 'mlx-fp32', 'mlx-fp16', 'mlx-fused', 'mlx-split'], default='mlx-fused',
+                        help='Segmentation networks only; default: mlx-fused (E3 FP32)')
     args = parser.parse_args()
     if args.eynollah == 'tensorflow' and args.ctc_threads is not None:
         parser.error('CTC options require --eynollah mlx or mlx-fp32')

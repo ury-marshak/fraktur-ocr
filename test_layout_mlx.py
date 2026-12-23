@@ -5,8 +5,45 @@ import unittest
 import cv2
 import numpy as np
 
-from eynollah_lines import cpu_tile
+from eynollah_lines import blended_scores, cpu_tile
 from layout_regions import runtime
+
+
+class TileTest(unittest.TestCase):
+    def test_resize_and_skip(self):
+        import mlx.core as mx
+        from layout_decoder import UPSAMPLE, resize2x
+        rng = np.random.default_rng(42)
+        for h, w, c, s in [(1, 1, 2, 1), (3, 7, 64, 3), (6, 5, 128, 128)]:
+            x = mx.array(rng.standard_normal((2, h, w, c), dtype=np.float32))
+            skip = mx.array(rng.standard_normal((2, 2*h, 2*w, s), dtype=np.float32))
+            up = UPSAMPLE(x)
+            np.testing.assert_array_equal(resize2x(x), up)
+            np.testing.assert_array_equal(resize2x(x, skip), mx.concatenate([up, skip], axis=-1))
+        with self.assertRaises(ValueError):
+            resize2x(x, skip[:, 1:])
+
+    def test_partial_batch(self):
+        class Predictor:
+            def __init__(self):
+                self.sizes = []
+
+            def __call__(self, tile):
+                return tile[:, :, :2]
+
+            def batch(self, tiles):
+                self.sizes.append(len(tiles))
+                return tiles[:, :, :, :2]
+
+        gray = np.arange(20*21, dtype=np.uint8).reshape(20, 21)
+        predictor = Predictor()
+        single = blended_scores(gray, (12, 12), predictor)
+        batched = blended_scores(gray, (12, 12), predictor, 3)
+        self.assertEqual(predictor.sizes, [3, 1])
+        np.testing.assert_array_equal(single, batched)
+        np.testing.assert_allclose(single[:, :, 0], gray / 255, atol=2e-7)
+        with self.assertRaises(ValueError):
+            blended_scores(gray, (12, 12), predictor, 0)
 
 
 @unittest.skipUnless(all(Path(f'models/eynollah-{kind}.{fmt}').is_file()
@@ -33,5 +70,10 @@ class LayoutTest(unittest.TestCase):
                                                  providers=['CPUExecutionProvider'])
                     expected = model.run(None, {model.get_inputs()[0].name: tile[None]})[0][0]
                 actual = net(tile)
+                from layout_decoder import ExperimentalLayout
+                fused = ExperimentalLayout(kind, 'E3')
+                np.testing.assert_array_equal(fused(tile), actual)
+                fused.arm = 'E5'
+                np.testing.assert_allclose(fused(tile), actual, atol=2e-6, rtol=0)
                 np.testing.assert_allclose(actual.sum(-1), 1, atol=1e-5)
                 np.testing.assert_allclose(actual, expected, atol=1e-4, rtol=0)
