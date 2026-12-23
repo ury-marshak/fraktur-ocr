@@ -15,9 +15,22 @@ from b3_regions import regions
 from benchmark_layout import components, crop
 from benchmark_lines import BBoxLine, RecognitionTaskModel, config, mx, net, recognize
 from enhance import enhance
-from eynollah_lines import line_mask
-from layout_regions import infer, ort
+from eynollah_lines import line_mask, cpu_tile
+from layout_regions import infer, region_mask, runtime
 from ocr_review import compare, report
+
+
+def load_layout(backend):
+    if backend == 'cpu':
+        ort = runtime()
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = 5
+        model = ort.InferenceSession('models/eynollah-main.onnx', opts, providers=['CPUExecutionProvider'])
+        return cpu_tile, lambda gray: infer(model, gray, 'main')
+    from mlx_layout import LayoutNetwork
+    dtype = mx.float32 if backend == 'mlx-fp32' else mx.float16
+    main = LayoutNetwork('main', dtype)
+    return LayoutNetwork('textline', dtype), lambda gray: region_mask(gray, 'main', main.size, main)
 
 
 def segment(source, layout):
@@ -27,10 +40,12 @@ def segment(source, layout):
         gray = cv2.imread(str(enhance(source, Path(work))), 0)
     if gray is None or gray.shape != original.shape:
         raise ValueError(f'Enhancement failed or changed dimensions: {source}')
-    if gray.shape[0] * 1200 < gray.shape[1] * layout.get_inputs()[0].shape[1]:
+    # The pinned main-region model requires at least one 1088px-high tile.
+    if gray.shape[0] * 1200 < gray.shape[1] * 1088:
         raise ValueError('Expected a full page, not a wide strip')
-    mask = line_mask(Image.fromarray(gray))
-    labels = regions(infer(layout, gray, 'main'), mask)
+    predict_tile, predict_regions = layout
+    mask = line_mask(Image.fromarray(gray), predict_tile)
+    labels = regions(predict_regions(gray), mask)
     cc, stats, groups = components(mask, labels)
     for region, group in groups:
         pair = crop(gray, cc, stats, group, original=original)
@@ -91,6 +106,8 @@ def main():
     parser.add_argument('--eynollah', choices=['tensorflow', 'mlx', 'mlx-fp32'], default='mlx-fp32',
                         help='Eynollah backend: MLX FP32 (default), MLX FP16 (mlx), or TensorFlow')
     parser.add_argument('--ctc-threads', type=int, help='Rust worker count (default: 8)')
+    parser.add_argument('--layout', choices=['cpu', 'mlx-fp32', 'mlx-fp16'], default='cpu',
+                        help='Segmentation networks only; MLX layout is experimental')
     args = parser.parse_args()
     if args.eynollah == 'tensorflow' and args.ctc_threads is not None:
         parser.error('CTC options require --eynollah mlx or mlx-fp32')
@@ -99,9 +116,7 @@ def main():
     if len({p.stem.casefold() for p in args.pages}) != len(args.pages):
         parser.error('Page stems must be unique within an output directory')
 
-    opts = ort.SessionOptions()
-    opts.intra_op_num_threads = 5
-    layout = ort.InferenceSession('models/eynollah-main.onnx', opts, providers=['CPUExecutionProvider'])
+    layout = load_layout(args.layout)
     mx.enable_compile()
     net._step = mx.compile(net._step)
     model = RecognitionTaskModel.load_model('models/german_print_best.mlmodel').eval()
@@ -129,7 +144,7 @@ def main():
         folder = args.output / source.stem
         folder.mkdir(parents=True, exist_ok=True)
         data = dict(source=str(source.resolve()), eynollah_backend=args.eynollah,
-                    ctc_decoder=decoder,
+                    ctc_decoder=decoder, layout_backend=args.layout,
                     lines=rows, conflict_ids=[r['id'] for r in conflicts])
         (folder / 'lines.json').write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
         (folder / 'review.html').write_text(report(source.name, rows, lines))

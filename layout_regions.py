@@ -5,8 +5,17 @@ import cv2
 import numpy as np
 from skimage.morphology import skeletonize
 from eynollah_lines import starts,predict
-sys.path.insert(0,'tmp/line-search/runtime')
-import onnxruntime as ort
+
+
+def runtime():
+    # Only the reference path needs ONNX Runtime.
+    sys.path.insert(0, 'tmp/line-search/runtime')
+    try:
+        import onnxruntime
+        return onnxruntime
+    finally:
+        sys.path.pop(0)
+
 
 root=Path('tmp/expB')
 files=sorted(Path('tmp/heldout').glob('*-levels.png'))
@@ -23,7 +32,12 @@ def labels(mask):
 
 
 def infer(model,gray,kind):
-    inp=model.get_inputs()[0];_,h,w,_=inp.shape
+    inp=model.get_inputs()[0]
+    return region_mask(gray, kind, inp.shape[1:3], lambda tile: model.run(None, {inp.name: tile[None]})[0][0])
+
+
+def region_mask(gray, kind, size, predict_tile):
+    h, w = size
     width=max(1200,w);height=round(gray.shape[0]*width/gray.shape[1])
     im=cv2.resize(gray,(width,height),interpolation=cv2.INTER_AREA)
     weights=np.zeros(im.shape,'f');scores=None
@@ -32,7 +46,7 @@ def infer(model,gray,kind):
         for x in starts(width,w):
             rect=np.s_[y:y+h,x:x+w]
             tile=cv2.cvtColor(im[rect],cv2.COLOR_GRAY2RGB).astype('f')/255
-            pred=model.run(None,{inp.name:tile[None]})[0][0]
+            pred=predict_tile(tile)
             if scores is None:scores=np.zeros((*im.shape,pred.shape[-1]),'f')
             scores[rect]+=pred*window[:,:,None];weights[rect]+=window
     scores/=weights[:,:,None]
@@ -46,6 +60,7 @@ def infer(model,gray,kind):
 
 
 if __name__=='__main__':
+    ort = runtime()
     cv2.setNumThreads(2)
     for kind,arm in [('main','B1'),('full','B2')]:
         path=Path(f'models/eynollah-{kind}.onnx')

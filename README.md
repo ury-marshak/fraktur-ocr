@@ -13,7 +13,7 @@ Run from the project root after the German Print setup below and the additional 
 Pass multiple page paths with distinct stems to reuse the models. Each run replaces `lines.json` and `review.html` under `<output>/<stem>/`. The self-contained HTML shows masked, deskewed grayscale crops and highlights differences; uncheck **Conflicts only** to inspect agreements. JSON contains every line, zero-based IDs, region, approximate page box `[left, top, right, bottom]` in pixels, raw and normalized readings, half-open character spans in each normalized string and a `conflict_ids` index. Empty spans denote gaps. No automatic winner is chosen. Agreement does not guarantee correctness or detect missed lines. Reading order is geometric and should be checked on complex layouts.
 
 1. Enhance the full page and run B3 (Eynollah early regions plus text lines, fragment joining and deskew). Apply the same mask, transform and trim to the original grayscale page.
-2. German Print uses enhanced crops, proportional Lanczos at height 120 and FP16 MLX, width-sorted batches of 96. Eynollah general 20250930 uses original gray, standard long-line splitting based on the enhanced crop, 5% white padding per side and nearest-neighbor fitting to 32 × 512. Both SavedModel inputs receive the same grayscale RGB tensor.
+2. German Print uses enhanced crops, proportional Lanczos at height 120 and FP16 MLX, width-sorted batches of 96. Eynollah general 20250930 uses original gray, standard long-line splitting based on the enhanced crop, 5% white padding per side and nearest-neighbor fitting to 32 × 512. MLX runs a single grayscale pass and Rust decodes it. The optional TensorFlow baseline receives identical grayscale RGB tensors on both inputs.
 3. Compare after folding ſ to s, ⸗ to -, -- to —, collapsing whitespace, joining digits to ¼, ½ or ¾ and removing spaces around an em dash **only between digits**. Preserve the raw readings separately.
 
 Additional setup for a fresh installation (after `python3 export_mlx.py` below):
@@ -30,7 +30,7 @@ python3 fetch_ocr.py  # large archive; also contains other recognizers
 # MLX FP32 + Rust is the default. Requires Cargo/Rust 1.87+ and Apple command-line tools.
 bash build_ctc.sh
 python3 export_eynollah.py
-python3 -m unittest test_ocr_review
+python3 -m unittest test_mlx_eynollah test_ocr_review
 ```
 
 Models, runtime packages, outputs and scans under `tmp/` are local, not distributed in the commit. The optional replay test uses `tmp/phaseC/lines.tsv` with the corrected 1912 reference: 35 disagreements out of 190 lines, 38 German Print and 34 Eynollah character edits over 8,940 reference characters. These are sample results, not full-page accuracy.

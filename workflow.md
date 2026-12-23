@@ -53,6 +53,23 @@ For a warmed recognition-only comparison, run `python3 benchmark_eynollah.py --t
 
 With Rust built and the 64-piece benchmark results available, run `python3 benchmark_ctc.py`. It replays the same probability tensors for every thread configuration and checks exact text before timing full recognition. Results: `tmp/port/ctc-benchmark.json`. On the 190-line sample (210 pieces), the eight-thread Rust decoder reduced median FP16 decoding from 102.7 to 13.1 ms and total warmed Eynollah recognition from 573 to 467 ms. Those numbers exclude layout and startup.
 
+### Experimental MLX segmentation
+
+The `--layout` flag controls the two B3 segmentation networks independently of the recognizer. CPU layout is still the default. To convert the pinned ONNX models from the README once, use an isolated project-local package directory:
+
+```bash
+(
+  set -e
+  source kraken-env.sh
+  uv pip install --target tmp/layout-export onnx==1.24.0
+  PYTHONPATH=tmp/layout-export python3 export_layout_mlx.py
+  python3 -m unittest test_layout_mlx
+  python3 dual_ocr.py --layout mlx-fp32 -o tmp/layout-mlx annoshow-plus.jpeg
+)
+```
+
+The exporter checks the SHA-256 of both ONNX files and writes separate SafeTensors under `models/`. No ONNX conversion is needed at runtime. Tiling, overlap blending, thresholds, region reconstruction and line cropping use the same code as the CPU reference. The optional `--layout mlx-fp16` is less faithful: on 12 local pages FP32 retained all 2,179 boxes and 2,178 byte-identical enhanced crops, while FP16 retained 2,162 boxes and 1,293 identical crops. Use FP32 when testing the port. With the original Experiment B artifacts available, reproduce the comparison using `python3 benchmark_layout_mlx.py mlx-fp32`.
+
 ## 2. How a page becomes paired readings
 
 1. **Detect layout once.** Keep the original grayscale page. On a separate copy, normalize uneven illumination and adjust contrast. B3 combines Eynollah region and text-line masks, filters unsupported regions and joins compatible fragments within each region. It assigns a geometric reading order.

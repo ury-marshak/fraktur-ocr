@@ -16,10 +16,15 @@ def starts(size, tile):
     return np.linspace(0, size-tile, 1+int(np.ceil((size-tile)/step)), dtype=int)
 
 
-def line_mask(im):
+def cpu_tile(tile):
+    model = session()
+    model.setInput(tile[None])
+    return model.forward()[0]
+
+
+def line_mask(im, predict_tile=cpu_tile):
     # Fixed 3-column scale. Blend overlapping predictions before applying
     # Eynollah's 0.1 artificial-boundary threshold, skeleton + 3x3 dilation.
-    model = session()
     h = w = 672
     width = 2000
     height = round(im.height*width/im.width)
@@ -31,8 +36,7 @@ def line_mask(im):
         for x in starts(width,w):
             rect = np.s_[y:y+h,x:x+w]
             tile = cv2.cvtColor(gray[rect],cv2.COLOR_GRAY2RGB).astype('f') / 255
-            model.setInput(tile[None])
-            pred = model.forward()[0]
+            pred = predict_tile(tile)
             assert np.allclose(pred.sum(axis=2), 1, atol=1e-4)
             scores[rect] += pred*window[:,:,None]
             weight[rect] += window
