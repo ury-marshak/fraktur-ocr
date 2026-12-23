@@ -1,0 +1,19 @@
+[package]
+name = "eynollah-ctc"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+publish = false
+
+[lib]
+name = "eynollah_ctc"
+crate-type = ["cdylib"]
+
+[dependencies]
+numpy = "0.27"
+pyo3 = { version = "0.27", features = ["extension-module"] }
+rayon = "1.11"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

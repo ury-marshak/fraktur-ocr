@@ -2,6 +2,8 @@
 
 ## Dual OCR and conflict review (Apple Silicon)
 
+See [the OCR workflow](workflow.md) for batch processing, normalization rules, conflict review and the JSON format.
+
 Run from the project root after the German Print setup below and the additional setup here. No benchmark data, manual zones or references are needed. With an existing installation:
 
 ```bash
@@ -25,6 +27,9 @@ python3 fetch_textline.py
 python3 fetch_layout.py  # also retrieves the full layout model for experiments
 curl -fsSL https://zenodo.org/api/records/21381102 -o tmp/line-search/zen.json
 python3 fetch_ocr.py  # large archive; also contains other recognizers
+# MLX FP32 + Rust is the default. Requires Cargo/Rust 1.87+ and Apple command-line tools.
+bash build_ctc.sh
+python3 export_eynollah.py
 python3 -m unittest test_ocr_review
 ```
 
