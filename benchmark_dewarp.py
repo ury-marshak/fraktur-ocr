@@ -31,7 +31,7 @@ def prepare(method, crops):
     return mlx_dewarp.dewarp(crops)
 
 
-def run(method, page, model, cfg, engine):
+def run(method, page, model, cfg, engine, *, allow_blank=False):
     im, seg, order = page
     start = perf_counter()
     crops = [ctc._extract_line(task)[0] for task in ctc._prepare_line_tasks(im,seg)]
@@ -60,7 +60,8 @@ def run(method, page, model, cfg, engine):
             text[i] = pred.prediction
     mx.synchronize()
     end = perf_counter()
-    assert next(pending,None) is None and all(t.strip() for t in text)
+    assert next(pending,None) is None and all(t is not None for t in text)
+    assert allow_blank or all(t.strip() for t in text)
     return text, prepared, dict(normalization=t1-t0,total=end-start,recognition=end-t1)
 
 

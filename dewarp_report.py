@@ -77,13 +77,13 @@ class Report:
         show(self.ctx,label)
         release(label)
 
-    def image(self,im,y,height):
+    def image(self,im,y,height,left=48,width=984):
         im.save(self.tmp)
         src = from_png(bytes(self.tmp))
         assert status(src)==0
-        scale = min(984/im.width,height/im.height)
+        scale = min(width/im.width,height/im.height)
         self.save()
-        self.translate(48,y+(height-im.height*scale)/2)
+        self.translate(left,y+(height-im.height*scale)/2)
         self.scale(scale,scale)
         self.set_source_surface(src,0,0)
         self.paint()

@@ -42,7 +42,7 @@ root = Path('tmp/kraken')
 torch.set_num_threads(3)
 
 
-def layout(image, zones):
+def layout(image, zones, *, min_spacing=7.6):
     scale = image.width / 1000
     ink = np.asarray(image) < 156
     for name, top, *bands in zones:
@@ -52,7 +52,7 @@ def layout(image, zones):
             bounds.extend([(round(left*scale), round(right*scale))] * (round(bottom*scale)-y0-len(bounds)))
         density = np.array([ink[y0+j,x:r].mean() for j,(x,r) in enumerate(bounds)])
         smooth = gaussian_filter1d(density, 1.05*scale)
-        peaks = find_peaks(np.pad(smooth,1), distance=7.6*scale, height=.025, prominence=.017)[0]-1
+        peaks = find_peaks(np.pad(smooth,1), distance=min_spacing*scale, height=.025, prominence=.017)[0]-1
         edges = [0]
         for a,b in zip(peaks,peaks[1:]):
             lo,hi = a+round((b-a)*.26), b-round((b-a)*.25)
