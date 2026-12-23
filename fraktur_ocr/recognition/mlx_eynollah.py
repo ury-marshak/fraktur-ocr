@@ -1,8 +1,6 @@
 """Eynollah general 20250930: one grayscale pass and a native width-10 CTC beam."""
-from functools import cache
-import importlib.util
 import json
-from pathlib import Path
+from .ctc import analyze, rust_module
 
 import mlx.core as mx
 import mlx.nn as nn
@@ -21,17 +19,6 @@ def pool(x, height=1):
     return x.reshape(b, h//height, height, w//2, 2, channels).max(axis=(2, 4))
 
 
-@cache
-def rust_module():
-    path = Path('tmp/port/eynollah_ctc.so').resolve()
-    if not path.is_file():
-        raise RuntimeError('Build the Rust decoder: (source kraken-env.sh && bash scripts/build_ctc.sh)')
-    spec = importlib.util.spec_from_file_location('eynollah_ctc', path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def make_decoder(chars, threads=8):
     return rust_module().Decoder(chars, threads).decode
 
@@ -43,7 +30,7 @@ class Eynollah:
         mx.eval(self.w)
         self.chars = json.loads(meta['chars'])
         self.dtype = dtype
-        self.decoder = make_decoder(self.chars, threads)
+        self.decoder = rust_module().Decoder(self.chars, threads)
 
     def bilstm(self, x, index):
         results = []
@@ -79,9 +66,9 @@ class Eynollah:
         return mx.softmax(logits.astype(mx.float32), axis=-1, precise=True)
 
     def decode(self, probs):
-        return self.decoder(np.ascontiguousarray(probs))
+        return self.decoder.decode(np.ascontiguousarray(probs))
 
-    def predict(self, tiles, batch=64):
+    def predict(self, tiles, batch=64, *, signals=False):
         for start in range(0, len(tiles), batch):
             probs = self.forward(np.stack(tiles[start:start+batch]))
-            yield from self.decode(probs)
+            yield from (analyze(self.decoder, probs) if signals else self.decode(probs))

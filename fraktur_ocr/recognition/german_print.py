@@ -1,52 +1,50 @@
-"""Run width-sorted German Print inference with proportional line resizing."""
-from unittest.mock import patch
-
+"""Width-sorted German Print inference with Kraken preprocessing and Rust CTC."""
 import mlx.core as mx
 from PIL import Image
+import torch
 from kraken.configs import RecognitionInferenceConfig
-from kraken.containers import BBoxLine, Segmentation
-from kraken.models import ctc
+from kraken.models.ctc import ImageInputTransforms
 from kraken.tasks import RecognitionTaskModel
 
 from . import mlx_german_print as net
+from .ctc import analyze, combine, rust_module
 
 
-def load():
+def load(threads=8):
     mx.enable_compile()
     net._step = mx.compile(net._step)
     model = RecognitionTaskModel.load_model('models/german_print_best.mlmodel').eval()
     cfg = model.resolve_config(RecognitionInferenceConfig(
         num_line_workers=0, accelerator='cpu', device=1, num_threads=3, batch_size=96))
-    return model, cfg, net.GermanPrint.load('models/german_print_fp16.safetensors')
+    engine = net.GermanPrint.load('models/german_print_fp16.safetensors')
+    # Kraken labels are 1..N with blank 0; Rust expects blank last.
+    vocab = [engine.chars[i] for i in range(1, len(engine.chars) + 1)] + ['']
+    decoder = rust_module().Decoder(vocab, threads)
+    return cfg, engine, decoder
 
 
-class ResizeLine(ctc.ImageInputTransforms):
-    """Replace Kraken 7.3's grayscale/dewarp prefix, retaining tensor conversion."""
-    def __call__(self, crop):
-        line = crop.resize((int(crop.width * 120 / crop.height), 120), Image.Resampling.LANCZOS)
-        for op in self.transforms[3:]:
-            line = op(line)
-        return line
-
-
-def recognize(crops, model, cfg, engine):
-    # Kraken expects a page and segmentation. Stack the masked grayscale lines
-    # without scaling and give it boxes in increasing normalized-width order.
-    canvas = Image.new('L', (max(c.width for c in crops), sum(c.height for c in crops)), 255)
-    boxes = []
-    y = 0
-    for i, crop in enumerate(crops):
-        canvas.paste(crop, (0, y))
-        boxes.append(BBoxLine(id=str(i), bbox=(0, y, crop.width, y + crop.height)))
-        y += crop.height
+@torch.inference_mode()
+def recognize(crops, cfg, engine, decoder):
+    # Keep Kraken's padding and tensor conversion, replacing the first three
+    # grayscale/dewarp operations with proportional Lanczos on our gray crops.
+    ops = ImageInputTransforms(1, 120, 0, 1, (cfg.padding, 0), True).transforms[3:]
     order = sorted(range(len(crops)), key=lambda i: crops[i].width / crops[i].height)
-    seg = Segmentation(type='bbox', imagename='page', text_direction='horizontal-lr',
-                       script_detection=False, lines=[boxes[i] for i in order])
-    texts = [None] * len(crops)
-    # The CLI processes pages serially; these Kraken hooks are process-wide.
-    with patch.object(ctc, 'ImageInputTransforms', ResizeLine), \
-         patch.object(model.net, '_rec_predict', engine.decode):
-        predictions = model.predict(im=canvas, segmentation=seg, config=cfg)
-        for i, pred in zip(order, predictions, strict=True):
-            texts[i] = pred.prediction
-    return texts
+    results = [None] * len(crops)
+    for start in range(0, len(order), cfg.batch_size):
+        indices = order[start:start + cfg.batch_size]
+        tensors = []
+        for i in indices:
+            crop = crops[i]
+            line = crop.resize((int(crop.width * 120 / crop.height), 120), Image.Resampling.LANCZOS)
+            for op in ops:
+                line = op(line)
+            tensors.append(line)
+        widths = [t.shape[2] for t in tensors]
+        width = max(widths)
+        inputs = torch.stack([torch.nn.functional.pad(t, (0, width - t.shape[2])) for t in tensors])
+        logits, sizes = engine.forward_mlx(inputs, torch.LongTensor(widths))
+        logits = mx.concatenate([logits[..., 1:], logits[..., :1]], axis=-1)
+        probs = mx.softmax(logits, axis=-1, precise=True)
+        for i, piece in zip(indices, analyze(decoder, probs, sizes.tolist()), strict=True):
+            results[i] = combine([piece])
+    return results

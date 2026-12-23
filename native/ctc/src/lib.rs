@@ -1,4 +1,4 @@
-//! Eynollah CTC prefix search. The final class is blank, including for small test vocabularies.
+//! Shared CTC prefix search. The final class is blank, including for small test vocabularies.
 use numpy::{PyReadonlyArray3, PyUntypedArrayMethods};
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
@@ -106,8 +106,7 @@ struct Scratch {
 }
 
 impl Scratch {
-    fn decode(&mut self, line: &[f32], vocab: &[String]) -> String {
-        let classes = vocab.len();
+    fn search(&mut self, line: &[f32], classes: usize) -> &[Prefix] {
         let mut count = 1;
         self.current[0].text.clear();
         self.current[0].blank = 1.;
@@ -167,13 +166,17 @@ impl Scratch {
             }
             std::mem::swap(&mut self.current, &mut self.next);
         }
-        self.current[0]
-            .text
-            .iter()
-            .map(|&i| vocab[i].as_str())
-            .collect()
+        &self.current[..count]
     }
 }
+
+impl Prefix {
+    fn render(&self, vocab: &[String]) -> String {
+        self.text.iter().map(|&i| vocab[i].as_str()).collect()
+    }
+}
+
+type Signals = (f64, f64, Vec<(String, f64)>);
 
 #[pyclass(frozen)]
 struct Decoder {
@@ -204,32 +207,87 @@ impl Decoder {
     }
 
     fn decode(&self, probs: PyReadonlyArray3<'_, f32>) -> PyResult<Vec<String>> {
+        self.batch(probs, None, |_, paths| paths[0].render(&self.vocab))
+    }
+
+    #[pyo3(signature = (probs, lengths=None))]
+    fn analyze(
+        &self,
+        probs: PyReadonlyArray3<'_, f32>,
+        lengths: Option<Vec<usize>>,
+    ) -> PyResult<Vec<Signals>> {
+        self.batch(probs, lengths, |line, paths| {
+            // Shannon entropy in bits over the original softmax, including blank.
+            // Do not use the search's epsilon-smoothed scores here.
+            let mut total = 0.0;
+            let mut peak = 0.0_f64;
+            for frame in line.chunks_exact(self.vocab.len()) {
+                let mut h = 0.0;
+                for &p in frame {
+                    if p > 0.0 {
+                        let p = f64::from(p);
+                        h -= p * p.log2();
+                    }
+                }
+                total += h;
+                peak = peak.max(h);
+            }
+            // Each frame was rescaled by the winning prefix mass. These are
+            // ratios to the winner, not probabilities of transcript correctness.
+            let mut seen = Vec::new();
+            for path in paths {
+                let score = path.blank + path.label;
+                if score <= 0.0 {
+                    continue;
+                }
+                let text = path.render(&self.vocab);
+                if !seen.iter().any(|(s, _)| s == &text) {
+                    seen.push((text, score));
+                }
+            }
+            (total / (line.len() / self.vocab.len()) as f64, peak, seen)
+        })
+    }
+}
+
+impl Decoder {
+    fn batch<T: Send>(
+        &self,
+        probs: PyReadonlyArray3<'_, f32>,
+        lengths: Option<Vec<usize>>,
+        output: impl Fn(&[f32], &[Prefix]) -> T + Sync,
+    ) -> PyResult<Vec<T>> {
         let shape = probs.shape();
         if shape[2] != self.vocab.len() || shape[1] == 0 || !probs.is_c_contiguous() {
             return Err(PyValueError::new_err(
                 "expected contiguous [batch, steps, vocabulary] probabilities",
             ));
         }
+        let lengths = lengths.unwrap_or_else(|| vec![shape[1]; shape[0]]);
+        if lengths.len() != shape[0] || lengths.iter().any(|&n| n == 0 || n > shape[1]) {
+            return Err(PyValueError::new_err(
+                "expected one valid frame count per line",
+            ));
+        }
+        let classes = self.vocab.len();
         let stride = shape[1]
-            .checked_mul(shape[2])
+            .checked_mul(classes)
             .ok_or_else(|| PyValueError::new_err("invalid shape"))?;
-        // Keep the NumPy borrow alive and the GIL held. Rayon workers touch
-        // only the immutable float slice, never Python objects.
         let values = probs.as_slice()?;
+        let run = |scratch: &mut Scratch, i: usize| {
+            let start = i * stride;
+            let line = &values[start..start + lengths[i] * classes];
+            output(line, scratch.search(line, classes))
+        };
         Ok(match &self.pool {
             None => {
                 let mut scratch = Scratch::default();
-                values
-                    .chunks_exact(stride)
-                    .map(|line| scratch.decode(line, &self.vocab))
-                    .collect()
+                (0..lengths.len()).map(|i| run(&mut scratch, i)).collect()
             }
             Some(pool) => pool.install(|| {
-                values
-                    .par_chunks_exact(stride)
-                    .map_init(Scratch::default, |scratch, line| {
-                        scratch.decode(line, &self.vocab)
-                    })
+                (0..lengths.len())
+                    .into_par_iter()
+                    .map_init(Scratch::default, run)
                     .collect()
             }),
         })

@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+from functools import partial
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -18,6 +19,7 @@ from fraktur_ocr.recognition import german_print as gp_model
 from fraktur_ocr.enhance import enhance
 from fraktur_ocr.layout.tiles import line_mask, cpu_tile
 from fraktur_ocr.layout.masks import infer, region_mask, runtime
+from fraktur_ocr.recognition.ctc import combine
 from fraktur_ocr.review import compare, report
 
 
@@ -61,10 +63,10 @@ def segment(source, layout):
             yield region, *pair
 
 
-def german_print(lines, model, cfg, engine):
+def german_print(lines, cfg, engine, decoder):
     for start in range(0, len(lines), 200):
         crops = [im for _, _, im, _ in lines[start:start + 200]]
-        yield from gp_model.recognize(crops, model, cfg, engine)
+        yield from gp_model.recognize(crops, cfg, engine, decoder)
 
 
 def eynollah(lines, predict):
@@ -83,7 +85,11 @@ def eynollah(lines, predict):
         raise RuntimeError('Eynollah output count mismatch')
     pos = 0
     for count in counts:
-        yield ' '.join(texts[pos:pos + count])
+        pieces = texts[pos:pos + count]
+        if isinstance(pieces[0], str):  # TensorFlow reference emits only text.
+            yield ' '.join(pieces), None
+        else:
+            yield combine(pieces)
         pos += count
 
 
@@ -120,20 +126,18 @@ def main():
     parser.add_argument('--layout', choices=['cpu', 'mlx-fp32', 'mlx-fp16', 'mlx-fused', 'mlx-split'], default='mlx-fused',
                         help='Segmentation networks only; default: mlx-fused (E3 FP32)')
     args = parser.parse_args()
-    if args.eynollah == 'tensorflow' and args.ctc_threads is not None:
-        parser.error('CTC options require --eynollah mlx or mlx-fp32')
     if args.ctc_threads is not None and not 1 <= args.ctc_threads <= 64:
         parser.error('--ctc-threads requires Rust and a count between 1 and 64')
     if len({p.stem.casefold() for p in args.pages}) != len(args.pages):
         parser.error('Page stems must be unique within an output directory')
 
     layout = load_layout(args.layout)
-    gp = gp_model.load()
+    gp = gp_model.load(args.ctc_threads or 8)
     if args.eynollah in ('mlx', 'mlx-fp32'):
         from fraktur_ocr.recognition.mlx_eynollah import Eynollah
         decoder = 'rust'
         dtype = mx.float32 if args.eynollah == 'mlx-fp32' else mx.float16
-        predict = Eynollah(dtype, threads=args.ctc_threads or 8).predict
+        predict = partial(Eynollah(dtype, threads=args.ctc_threads or 8).predict, signals=True)
     else:
         decoder = 'tensorflow'
         predict = tensorflow_predictor()
@@ -146,15 +150,16 @@ def main():
         general = list(eynollah(lines, predict))
         second = perf_counter()
         readings = zip(lines, german, general, strict=True)
-        rows = [dict(id=i, region=region, box=box, **compare(a, b))
-                for i, ((region, box, _, _), a, b) in enumerate(readings)]
+        rows = [dict(id=i, region=region, box=box, **compare(a, b),
+                     ctc=dict(german_print=gp_ctc, eynollah=ey_ctc))
+                for i, ((region, box, _, _), (a, gp_ctc), (b, ey_ctc)) in enumerate(readings)]
         conflicts = [r for r in rows if r['conflict']]
         folder = args.output / source.stem
         folder.mkdir(parents=True, exist_ok=True)
         data = dict(source=str(source.resolve()), eynollah_backend=args.eynollah,
-                    ctc_decoder=decoder, layout_backend=args.layout,
+                    ctc_decoder=decoder, german_print_decoder='rust', beam_width=10, layout_backend=args.layout,
                     lines=rows, conflict_ids=[r['id'] for r in conflicts])
-        (folder / 'lines.json').write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+        (folder / 'lines.json').write_text(json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + '\n')
         (folder / 'review.html').write_text(report(source.name, rows, lines))
         print(f'Layout and crops {segmented-start:.3f}s | German Print {first-segmented:.3f}s | '
               f'Eynollah ({args.eynollah}) {second-first:.3f}s | review {perf_counter()-second:.3f}s')

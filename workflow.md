@@ -34,8 +34,8 @@ Both layout networks use **E3** (`--layout mlx-fused`). One Metal kernel resizes
 
 - If Metal JIT is unavailable for the fused kernel, try `--layout mlx-fp32`. The ONNX reference, `--layout cpu`, changes segmentation only; German Print still requires MLX.
 - `--layout mlx-split` (E5) splits the last convolution. It matched the sample crops but changes floating-point summation order. `--layout mlx-fp16` changed many crops and is not recommended for parity checks.
-- Eynollah recognition defaults to `--eynollah mlx-fp32` with a width-10 Rust CTC beam and eight workers. Use `--ctc-threads 1` for serial decoding. Rebuild with `bash scripts/build_ctc.sh` after changing Python environments or clearing `tmp/port`.
-- `--eynollah mlx` selects FP16, which changed one period on the July 1912 page. `--eynollah tensorflow` uses the reference model and its own decoder; omit `--ctc-threads` with it. TensorFlow is not loaded by default.
+- Both MLX recognizers use width-10 Rust CTC prefix search with eight workers each. Eynollah defaults to `--eynollah mlx-fp32`. Use `--ctc-threads 1` for serial decoding. Rebuild with `bash scripts/build_ctc.sh` after changing Python environments or clearing `tmp/port`.
+- `--eynollah mlx` selects FP16, which changed one period on the July 1912 page. `--eynollah tensorflow` uses the reference model and its own decoder; `--ctc-threads` then affects only German Print. TensorFlow is not loaded by default.
 
 See [setup and conversion](README.md) for prerequisites and [historical measurements](archive/README.md) for benchmark details.
 
@@ -83,6 +83,10 @@ A line is a conflict if the resulting strings differ. `7 — 12` still conflicts
 
 Both models read `Floſſingarn` correctly. The disagreement is a missing `t` in Eynollah’s `Stielsich`. The scan also showed that the earlier reference `Flossgarn` was missing `in`. This is why a reference disagreement should be checked against the scan rather than resolved by voting.
 
+### Inspect uncertain agreements
+
+Clear **Conflicts only**, then sort by closest runner-up or highest mean/peak entropy. Sorting uses the larger of the two models’ values per line. Expand the summary below either reading for the raw alternative texts. A close alternative can expose a shared mistake; a large margin does not prove correctness.
+
 ## 5. Use the JSON
 
 `lines.json` contains the absolute source path (`source`), all detected `lines` in estimated reading order, and `conflict_ids`. Each line has:
@@ -91,6 +95,11 @@ Both models read `Floſſingarn` correctly. The disagreement is a missing `t` in
 - `box`: approximate page coordinates `[left, top, right, bottom]` in pixels. A rectangular crop alone will not reproduce masking and deskew.
 - `raw` and `normalized`: each keyed by `german_print` and `eynollah`.
 - `conflict`: whether normalized readings differ; `edits`: paired character spans in those **normalized** strings, not raw text or pixel coordinates.
+- `ctc`: per-model diagnostics keyed like `raw`. The TensorFlow reference returns null for Eynollah only. Rebuild the Rust extension after upgrading from a text-only decoder.
+
+Each diagnostic includes `frames`, `mean_entropy_bits` and `max_entropy_bits`. Entropy is −Σ p log₂ p over the original softmax classes (including blank) at each valid frame. Batch padding is excluded. This is not transcript entropy; confident blanks dilute the mean, and models differ in frame count and vocabulary.
+
+`runner_up_ratio` is the second distinct raw reading's score divided by the best (null if absent). `alternatives` contains up to five distinct raw texts, each with `score_ratio` and `log_gap` = −ln(ratio). A tie has ratio 1 and gap 0. These are relative prefix masses after width-10 pruning and 1e-7 smoothing, not calibrated probabilities. For duplicate rendered texts keep the strongest prefix. Split Eynollah lines combine piece scores by multiplication, frame-weight the mean entropy and take the larger peak. Normalization happens only for conflict comparison.
 
 Spans are zero-based and end-exclusive. For line 116, `[21, 22]` selects the `t` in German Print and `[21, 21]` marks its absence in Eynollah. Do not apply these offsets directly to the raw readings.
 
