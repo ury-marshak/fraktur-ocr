@@ -5,14 +5,14 @@ import unittest
 import cv2
 import numpy as np
 
-from eynollah_lines import blended_scores, cpu_tile
-from layout_regions import runtime
+from fraktur_ocr.layout.tiles import blended_scores, cpu_tile
+from fraktur_ocr.layout.masks import runtime
 
 
 class TileTest(unittest.TestCase):
     def test_resize_and_skip(self):
         import mlx.core as mx
-        from layout_decoder import UPSAMPLE, resize2x
+        from fraktur_ocr.layout.decoder import UPSAMPLE, resize2x
         rng = np.random.default_rng(42)
         for h, w, c, s in [(1, 1, 2, 1), (3, 7, 64, 3), (6, 5, 128, 128)]:
             x = mx.array(rng.standard_normal((2, h, w, c), dtype=np.float32))
@@ -48,11 +48,11 @@ class TileTest(unittest.TestCase):
 
 @unittest.skipUnless(all(Path(f'models/eynollah-{kind}.{fmt}').is_file()
                          for kind in ('main', 'textline') for fmt in ('onnx', 'safetensors')),
-                     'requires the ONNX models and export_layout_mlx.py outputs')
+                     'requires the ONNX models and weights.export_layout outputs')
 class LayoutTest(unittest.TestCase):
     def test_probabilities(self):
-        from mlx_layout import LayoutNetwork
-        gray = cv2.imread('annoshow-plus.jpeg', 0)
+        from fraktur_ocr.layout.network import LayoutNetwork
+        gray = cv2.imread('examples/annoshow-plus.jpeg', 0)
         for kind, width in [('textline', 2000), ('main', 1200)]:
             with self.subTest(kind=kind):
                 net = LayoutNetwork(kind)
@@ -70,10 +70,10 @@ class LayoutTest(unittest.TestCase):
                                                  providers=['CPUExecutionProvider'])
                     expected = model.run(None, {model.get_inputs()[0].name: tile[None]})[0][0]
                 actual = net(tile)
-                from layout_decoder import ExperimentalLayout
-                fused = ExperimentalLayout(kind, 'E3')
+                from fraktur_ocr.layout.decoder import FusedLayout
+                fused = FusedLayout(kind, 'E3')
                 np.testing.assert_array_equal(fused(tile), actual)
-                fused.arm = 'E5'
+                fused = FusedLayout(kind, 'E5')
                 np.testing.assert_allclose(fused(tile), actual, atol=2e-6, rtol=0)
                 np.testing.assert_allclose(actual.sum(-1), 1, atol=1e-5)
                 np.testing.assert_allclose(actual, expected, atol=1e-4, rtol=0)

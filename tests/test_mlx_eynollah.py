@@ -12,7 +12,7 @@ import numpy as np
 class DecoderTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from mlx_eynollah import Eynollah
+        from fraktur_ocr.recognition.mlx_eynollah import Eynollah
         cls.engine = Eynollah()
 
     def test_repeats_and_blank(self):
@@ -36,7 +36,7 @@ class DecoderTest(unittest.TestCase):
 @unittest.skipUnless(Path('tmp/port/eynollah_ctc.so').exists(), 'build the Rust extension first')
 class RustDecoderTest(unittest.TestCase):
     def test_validation(self):
-        from mlx_eynollah import make_decoder
+        from fraktur_ocr.recognition.mlx_eynollah import make_decoder
         with self.assertRaises(ValueError):
             make_decoder(['a', ''], threads=0)
         decode = make_decoder(['a', ''], threads=1)
@@ -48,7 +48,7 @@ class RustDecoderTest(unittest.TestCase):
             decode(np.zeros((3, 6, 2), np.float32)[:, ::2])
 
     def test_ties_and_parallel_order(self):
-        from mlx_eynollah import make_decoder
+        from fraktur_ocr.recognition.mlx_eynollah import make_decoder
         digest = hashlib.sha256()
         rng = np.random.default_rng(32)
         for n in (2, 3, 5, 12, 20):

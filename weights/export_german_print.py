@@ -7,7 +7,7 @@ from pathlib import Path
 import mlx.core as mx
 import numpy as np
 from kraken.tasks import RecognitionTaskModel
-from mlx_german_print import GermanPrint
+from fraktur_ocr.recognition.mlx_german_print import GermanPrint
 
 
 def main():

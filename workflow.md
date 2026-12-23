@@ -8,7 +8,7 @@ Use the project root on Apple Silicon. For a fresh installation, follow the [REA
 
 ```bash
 # Try a page included in the repository.
-(source kraken-env.sh && python3 dual_ocr.py annoshow-plus.jpeg)
+(source kraken-env.sh && python3 dual_ocr.py examples/annoshow-plus.jpeg)
 open tmp/dual/annoshow-plus/review.html
 ```
 
@@ -28,72 +28,16 @@ tmp/dual/1912-07/page09/
 
 **Use a different output directory for each issue.** Duplicate stems in one invocation are rejected, and a later run with the same output path replaces the previous files. Keep review notes outside the generated files. The subshell confines the environment and cache settings to this run.
 
-### Eynollah recognition on Apple Silicon
+### Default models and alternatives
 
-MLX FP32 with Rust is the default. Use the same general checkpoint and vocabulary installed for TensorFlow. With Rust/Cargo 1.87+ and Apple’s command-line tools installed, build the PyO3 extension and export the weights once:
+Both layout networks use **E3** (`--layout mlx-fused`). One Metal kernel resizes features and appends skip channels before each convolution. It preserves the FP32 interpolation order of the unfused `--layout mlx-fp32` path. On 12 pages, median mask generation fell from 2.382 s to 1.808 s, with identical masks and all 2,179 paired crops unchanged. This measures layout masks, not total OCR time.
 
-```bash
-(
-  set -e
-  source kraken-env.sh
-  bash build_ctc.sh
-  python3 export_eynollah.py
-)
-```
+- If Metal JIT is unavailable for the fused kernel, try `--layout mlx-fp32`. The ONNX reference, `--layout cpu`, changes segmentation only; German Print still requires MLX.
+- `--layout mlx-split` (E5) splits the last convolution. It matched the sample crops but changes floating-point summation order. `--layout mlx-fp16` changed many crops and is not recommended for parity checks.
+- Eynollah recognition defaults to `--eynollah mlx-fp32` with a width-10 Rust CTC beam and eight workers. Use `--ctc-threads 1` for serial decoding. Rebuild with `bash scripts/build_ctc.sh` after changing Python environments or clearing `tmp/port`.
+- `--eynollah mlx` selects FP16, which changed one period on the July 1912 page. `--eynollah tensorflow` uses the reference model and its own decoder; omit `--ctc-threads` with it. TensorFlow is not loaded by default.
 
-Run `(source kraken-env.sh && python3 dual_ocr.py --eynollah mlx-fp32 -o tmp/dual-mlx annoshow-plus.jpeg)`. Use `--eynollah mlx` for FP16 or `--eynollah tensorflow` for the baseline. The MLX paths do not need TensorFlow at inference. The compiled library is local to this machine; rebuild it if `tmp/port` is cleared.
-
-The MLX backends default to `--ctc-threads 8`. Each NumPy batch goes to Rust in one call; Rayon decodes independent lines and preserves their order. Use `--ctc-threads 1` for sequential decoding. `build_ctc.sh` keeps Cargo downloads, build output and the extension under `tmp/`. Rebuild after switching Python environments. TensorFlow uses its own decoder and does not accept these options.
-
-MLX evaluates the identical grayscale branches once, folds convolution batch normalization into the weights, and uses a native width-10 CTC prefix beam on the CPU. The speedup includes all three changes. This is not a binary-image ensemble. Both backends use the same splitting, padding and resizing.
-
-In the original M4 Pro comparison **with the C++ decoder**, one 205-line July 1912 page took 104.03 s with TensorFlow, 16.70 s with MLX FP32 and 16.95 s with MLX FP16 including startup. Eynollah alone took 53.476, 0.884 and 0.573 s respectively. FP32 reproduced every line; FP16 differed on one period in line 158. All three flagged the same 33 lines. These single-page results are not guarantees of parity on other scans.
-
-For a warmed recognition-only comparison, run `python3 benchmark_eynollah.py --tensorflow` in the sourced environment. This requires the local Phase C paired crops, manifest and predictions. Timings include preprocessing and decoding, but exclude page layout, file reads and model loading. See `tmp/port/*.json` for the individual runs. `python3 -m unittest test_mlx_eynollah test_ocr_review` also checks the decoder and, when available, page results under `tmp/port/{tensorflow,mlx-fp32,mlx}/1912-07_page09/`.
-
-With Rust built and the 64-piece benchmark results available, run `python3 benchmark_ctc.py`. It replays the same probability tensors for every thread configuration and checks exact text before timing full recognition. Results: `tmp/port/ctc-benchmark.json`. On the 190-line sample (210 pieces), the eight-thread Rust decoder reduced median FP16 decoding from 102.7 to 13.1 ms and total warmed Eynollah recognition from 573 to 467 ms. Those numbers exclude layout and startup.
-
-### Default segmentation: E3 fused FP32
-
-The `--layout` flag controls the two B3 segmentation networks independently of the recognizer. The default is `mlx-fused` (E3) for both networks. Use `--layout cpu` for the ONNX reference. To convert the pinned ONNX models from the README once, use an isolated project-local package directory:
-
-```bash
-(
-  set -e
-  source kraken-env.sh
-  uv pip install --target tmp/layout-export onnx==1.24.0
-  PYTHONPATH=tmp/layout-export python3 export_layout_mlx.py
-  python3 -m unittest test_layout_mlx
-  python3 dual_ocr.py -o tmp/layout-mlx annoshow-plus.jpeg
-)
-```
-
-The exporter checks the SHA-256 of both ONNX files and writes separate SafeTensors under `models/`. No ONNX conversion is needed at runtime. Tiling, overlap blending, thresholds, region reconstruction and line cropping use the same code as the CPU reference. The optional `--layout mlx-fp16` is less faithful: on 12 local pages FP32 retained all 2,179 boxes and 2,178 byte-identical enhanced crops, while FP16 retained 2,162 boxes and 1,293 identical crops. Use FP32 when testing the port. With the original Experiment B artifacts available, reproduce the comparison using `python3 benchmark_layout_mlx.py mlx-fp32`.
-
-### Profile segmentation tiles
-
-Run `python3 profile_layout_mlx.py tmp/heldout/1912-07_page09-levels.png` in the sourced environment, or supply another already-enhanced full page. Add `--small --runs 5` to alternate batches 1 and 2 without the memory-heavy larger batches. The full sweep tests text-line batches 1/2/4/8 and region batches 1/2/4. These settings are for measurement only. Production layout uses one tile at a time.
-
-Results appear under `tmp/port/<stem>-profile*.json`. Each network has its own unrecorded warmup per batch size. Per-pass wall time includes resizing, blending and mask creation. Network time includes input conversion, GPU synchronization and output materialization. Peak memory is MLX active memory, not process RSS. Pixel differences are against the first single-tile mask. Separate synchronized stage measurements use just the first tile of each network, not the whole page. The decoder groups include resizing, skip connections and convolutions; the last group also includes the classifier and softmax. Region reconstruction is measured separately. Enhancement, line extraction and recognition are excluded.
-
-### Experiment E: fused FP32 layout
-
-Use `python3 dual_ocr.py --layout mlx-fused -o tmp/fused annoshow-plus.jpeg` after exporting the layout weights. This option runs the E3 decoder in both networks. It uses the same FP32 weights as `--layout mlx-fp32` (E0). A Metal kernel writes the 2× bilinear resize and skip features into the convolution input in one pass. It preserves MLX's half-pixel coordinates, clipping and vertical-then-horizontal arithmetic. It requires MLX Metal JIT support. If unavailable, select `--layout mlx-fp32` or `--layout cpu`. E3 runs automatically when `--layout` is omitted.
-
-For the fastest measured variant, use `--layout mlx-split` (E5). It keeps all weights in FP32, but replaces the last 67-channel convolution with the sum of 64-channel and 3-channel convolutions. The different summation order can change low-order probability bits. Both E3 and E5 matched the original MLX masks and paired crops across 12 tested pages. For strict numerical comparisons prefer E3.
-
-To reproduce the decoder experiment from the sourced environment:
-
-```bash
-python3 -m unittest test_layout_mlx
-python3 benchmark_decoder.py tmp/heldout/1912-07_page09-levels.png
-python3 validate_decoder.py
-python3 decoder_ocr.py
-```
-
-The first benchmark accepts any enhanced full page. It freezes features from one tile per model and interleaves six timed runs after warmup. E1 compiles the stock blocks, E2 uses Metal resize, E3 fuses resize and concatenation, E4 adds a half-precision last 3×3 convolution to E3, and E5 splits that last convolution into separate feature and skip convolutions in FP32. The operation breakdown uses separate synchronized runs; it is not part of the timing comparison.
-
-The last two commands need matching Experiment B files in `tmp/heldout` and `tmp/test-samples`. They compare E3–E5 with the stock MLX FP32 path, **not** with CPU layout. Page timings include both masks but exclude enhancement, region reconstruction, crop extraction and OCR. The replay checks only changed pairs in matched subset batches and is not a ground-truth accuracy score. Results go to `tmp/decoder/`: per-network JSON, `pages.json`, paired crop images and `ocr.json`.
+See [setup and conversion](README.md) for prerequisites and [historical measurements](archive/README.md) for benchmark details.
 
 ## 2. How a page becomes paired readings
 
@@ -167,11 +111,11 @@ PY
 ## 6. Verify the baseline
 
 ```bash
-(source kraken-env.sh && python3 -m unittest -v test_ocr_review)
+(source kraken-env.sh && python3 -m unittest discover -s tests -v)
 ```
 
-The tests check normalization, real differences, gap highlighting and HTML escaping. The replay test runs only when `tmp/phaseC/lines.tsv` is available. It checks saved predictions, not fresh inference.
+The tests check layout, decoding, normalization, real differences, gap highlighting and HTML escaping. The replay test runs only when `tmp/phaseC/lines.tsv` is available. It checks saved predictions, not fresh inference.
 
 At pipeline commit `7f4947c`, the corrected 190-line sample had **35 conflict lines**. Against 8,940 normalized reference characters, German Print had 38 edits and Eynollah had 34. The separate end-to-end July 1912 page run produced **205 lines and 33 conflicts**. Conflict counts measure review workload, not error rates: one line can contain several errors, and both models can make the same error.
 
-Implementation: [page runner](dual_ocr.py) · [region detection and ordering](b3_regions.py) · [paired crop extraction](benchmark_layout.py) · [comparison and HTML](ocr_review.py) · [regression tests](test_ocr_review.py).
+Implementation: [page runner](fraktur_ocr/pipeline.py) · [region detection and ordering](fraktur_ocr/layout/regions.py) · [paired crop extraction](fraktur_ocr/layout/crops.py) · [comparison and HTML](fraktur_ocr/review.py) · [regression tests](tests/test_ocr_review.py).

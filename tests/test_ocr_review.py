@@ -2,7 +2,7 @@ import csv
 import unittest
 from pathlib import Path
 
-from ocr_review import compare, highlighted, normalize
+from fraktur_ocr.review import compare, highlighted, normalize
 
 
 class ReviewTest(unittest.TestCase):

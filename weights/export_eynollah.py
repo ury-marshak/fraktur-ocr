@@ -50,6 +50,8 @@ def convert(weights):
 
 
 if __name__ == '__main__':
-    from expc_cnn import tf
+    import sys
+    sys.path.insert(0, 'tmp/expC/cnn/deps')
+    import tensorflow as tf
     model = tf.saved_model.load(str(SOURCE))
     convert({v.name: v.numpy() for v in model.variables})

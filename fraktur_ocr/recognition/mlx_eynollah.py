@@ -25,7 +25,7 @@ def pool(x, height=1):
 def rust_module():
     path = Path('tmp/port/eynollah_ctc.so').resolve()
     if not path.is_file():
-        raise RuntimeError('Build the Rust decoder: (source kraken-env.sh && bash build_ctc.sh)')
+        raise RuntimeError('Build the Rust decoder: (source kraken-env.sh && bash scripts/build_ctc.sh)')
     spec = importlib.util.spec_from_file_location('eynollah_ctc', path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

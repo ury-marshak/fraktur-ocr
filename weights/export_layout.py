@@ -1,4 +1,4 @@
-"""Convert the pinned Eynollah v0.9.1 ResNet/ViT/U-Net graphs for mlx_layout.py."""
+"""Convert the pinned Eynollah v0.9.1 ResNet/ViT/U-Net graphs for fraktur_ocr.layout.network."""
 import hashlib
 import json
 from pathlib import Path

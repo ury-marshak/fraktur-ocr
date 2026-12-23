@@ -2,10 +2,9 @@
 import subprocess, zlib, struct, hashlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from fetch_textline import URL
+from .fetch_textline import URL
 
-entries={'main':(803647869,943488447,149848856,2233417479),
-         'full':(1471005812,1610215209,149626714,2574622035)}
+entries={'main':(803647869,943488447,149848856,2233417479)}
 
 def chunk(job):
     a,b=job
