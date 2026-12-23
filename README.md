@@ -1,5 +1,37 @@
 # Fraktur OCR experiments
 
+## Dual OCR and conflict review (Apple Silicon)
+
+Run from the project root after the German Print setup below and the additional setup here. No benchmark data, manual zones or references are needed. With an existing installation:
+
+```bash
+(source kraken-env.sh && python3 dual_ocr.py -o tmp/dual annoshow-plus.jpeg)
+```
+
+Pass multiple page paths with distinct stems to reuse the models. Each run replaces `lines.json` and `review.html` under `<output>/<stem>/`. The self-contained HTML shows masked, deskewed grayscale crops and highlights differences; uncheck **Conflicts only** to inspect agreements. JSON contains every line, zero-based IDs, region, approximate page box `[left, top, right, bottom]` in pixels, raw and normalized readings, half-open character spans in each normalized string and a `conflict_ids` index. Empty spans denote gaps. No automatic winner is chosen. Agreement does not guarantee correctness or detect missed lines. Reading order is geometric and should be checked on complex layouts.
+
+1. Enhance the full page and run B3 (Eynollah early regions plus text lines, fragment joining and deskew). Apply the same mask, transform and trim to the original grayscale page.
+2. German Print uses enhanced crops, proportional Lanczos at height 120 and FP16 MLX, width-sorted batches of 96. Eynollah general 20250930 uses original gray, standard long-line splitting based on the enhanced crop, 5% white padding per side and nearest-neighbor fitting to 32 × 512. Both SavedModel inputs receive the same grayscale RGB tensor.
+3. Compare after folding ſ to s, ⸗ to -, -- to —, collapsing whitespace, joining digits to ¼, ½ or ¾ and removing spaces around an em dash **only between digits**. Preserve the raw readings separately.
+
+Additional setup for a fresh installation (after `python3 export_mlx.py` below):
+
+```bash
+source kraken-env.sh
+uv pip install opencv-python==5.1.0.95 rapidfuzz scikit-image
+uv pip install --target tmp/line-search/runtime --no-deps onnxruntime==1.32.0
+uv pip install --target tmp/expC/cnn/deps tensorflow==2.22.1
+python3 fetch_textline.py
+python3 fetch_layout.py  # also retrieves the full layout model for experiments
+curl -fsSL https://zenodo.org/api/records/21381102 -o tmp/line-search/zen.json
+python3 fetch_ocr.py  # large archive; also contains other recognizers
+python3 -m unittest test_ocr_review
+```
+
+Models, runtime packages, outputs and scans under `tmp/` are local, not distributed in the commit. The optional replay test uses `tmp/phaseC/lines.tsv` with the corrected 1912 reference: 35 disagreements out of 190 lines, 38 German Print and 34 Eynollah character edits over 8,940 reference characters. These are sample results, not full-page accuracy.
+
+## Earlier experiments
+
 Compare Kraken's German Print recognizer with an MLX port on the two included `annoshow-plus` scans. `kraken_pages.py` defines the text regions for those scans, not a general page detector.
 
 ## MLX benchmark on Apple Silicon
