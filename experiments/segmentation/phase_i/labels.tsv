@@ -1,0 +1,143 @@
+id	page	region	box	label	visual_note
+I001	bazar-1888-058	29	293,2882,392,2901	false_positive	Engraving hatching behind figure
+I002	bazar-1888-058	29	275,2894,382,2914	false_positive	Engraving hatching behind figure
+I003	bazar-1888-058	30	2918,633,2947,640	false_positive	Isolated separator dash
+I004	bazar-1888-058	31	2916,771,2946,777	false_positive	Isolated separator dash
+I005	bazar-1888-314	52	2311,609,3202,641	useful	Fig. 3 dress description
+I006	bazar-1888-314	52	2257,636,3203,667	useful	Fig. 3 dress description
+I007	bazar-1888-314	52	2257,665,2556,700	useful	Narrow wrapped dress instructions
+I008	bazar-1888-314	52	2258,693,2558,723	useful	Narrow wrapped dress instructions
+I009	bazar-1888-314	52	2256,720,2557,748	useful	Narrow wrapped dress instructions
+I010	bazar-1888-314	52	2257,747,2559,780	useful	Narrow wrapped dress instructions
+I011	bazar-1888-314	52	2257,773,2557,807	useful	Narrow wrapped dress instructions
+I012	bazar-1888-314	52	2259,801,2559,830	useful	Narrow wrapped dress instructions
+I013	bazar-1888-314	52	2258,827,2558,855	useful	Narrow wrapped dress instructions
+I014	bazar-1888-314	52	2259,854,2558,887	useful	Narrow wrapped dress instructions
+I015	bazar-1888-314	52	2258,882,2559,916	useful	Narrow wrapped dress instructions
+I016	bazar-1888-314	52	2260,908,2559,941	useful	Narrow wrapped dress instructions
+I017	bazar-1888-314	52	2260,935,2559,969	useful	Narrow wrapped dress instructions
+I018	bazar-1888-314	52	2260,962,2560,994	useful	Narrow wrapped dress instructions
+I019	bazar-1888-314	52	2260,989,2560,1018	useful	Narrow wrapped dress instructions
+I020	bazar-1888-314	52	2260,1016,2561,1044	useful	Narrow wrapped dress instructions
+I021	bazar-1888-314	52	2261,1043,2560,1073	useful	Narrow wrapped dress instructions
+I022	bazar-1888-314	52	2261,1069,2561,1095	useful	Narrow wrapped dress instructions
+I023	bazar-1888-314	52	2261,1097,2560,1128	useful	Narrow wrapped dress instructions
+I024	bazar-1888-314	52	2262,1122,2562,1158	useful	Narrow wrapped dress instructions
+I025	bazar-1888-314	52	2262,1151,2562,1182	useful	Narrow wrapped dress instructions
+I026	bazar-1888-314	52	2262,1175,2562,1209	useful	Narrow wrapped dress instructions
+I027	bazar-1888-314	52	2263,1204,2562,1234	useful	Narrow wrapped dress instructions
+I028	bazar-1888-314	52	2262,1231,2563,1265	useful	Narrow wrapped dress instructions
+I029	bazar-1888-314	52	2263,1257,2563,1291	useful	Narrow wrapped dress instructions
+I030	bazar-1888-314	52	2263,1285,2564,1310	useful	Narrow wrapped dress instructions
+I031	bazar-1888-314	52	2264,1311,2564,1341	useful	Narrow wrapped dress instructions
+I032	bazar-1888-314	52	2263,1338,2564,1371	useful	Narrow wrapped dress instructions
+I033	bazar-1888-314	52	2262,1365,2565,1399	useful	Narrow wrapped dress instructions
+I034	bazar-1888-314	52	2264,1392,2564,1426	useful	Narrow wrapped dress instructions
+I035	bazar-1888-314	52	2263,1419,2565,1452	useful	Narrow wrapped dress instructions
+I036	bazar-1888-314	52	2263,1446,2564,1481	useful	Narrow wrapped dress instructions
+I037	bazar-1888-314	52	2264,1473,2565,1503	useful	Narrow wrapped dress instructions
+I038	bazar-1888-314	52	2264,1500,2566,1525	useful	Narrow wrapped dress instructions
+I039	bazar-1888-314	52	2264,1526,2566,1560	useful	Narrow wrapped dress instructions
+I040	bazar-1888-314	52	2264,1553,2567,1586	useful	Narrow wrapped dress instructions
+I041	bazar-1888-314	52	2264,1580,2566,1614	useful	Narrow wrapped dress instructions
+I042	bazar-1888-314	52	2265,1607,2567,1642	useful	Narrow wrapped dress instructions
+I043	bazar-1888-314	52	2265,1634,2567,1668	useful	Narrow wrapped dress instructions
+I044	bazar-1888-314	52	2266,1660,2568,1693	useful	Narrow wrapped dress instructions
+I045	bazar-1888-314	52	2265,1688,2567,1723	useful	Narrow wrapped dress instructions
+I046	bazar-1888-314	52	2265,1715,2567,1748	useful	Narrow wrapped dress instructions
+I047	bazar-1888-314	52	2266,1742,2568,1775	useful	Narrow wrapped dress instructions
+I048	bazar-1888-314	52	2266,1769,2564,1803	useful	Narrow wrapped dress instructions
+I049	bazar-1888-314	52	2265,1796,2566,1829	useful	Narrow wrapped dress instructions
+I050	bazar-1888-314	52	2265,1850,2589,1881	useful	Reference to adjacent back view
+I051	bazar-1888-314	53	2705,2979,2836,3008	fragment	Puzzle row missing initial E
+I052	bazar-1888-314	53	2657,2981,2681,3088	fragment	Vertical column of E letters across four rows
+I053	bazar-1888-314	53	2710,3006,2836,3036	fragment	Incomplete puzzle row
+I054	bazar-1888-314	53	2705,3035,2800,3060	fragment	Incomplete puzzle row
+I055	bazar-1888-314	53	2823,3039,2837,3086	fragment	Two vertically joined final e letters
+I056	bazar-1888-314	53	2704,3063,2798,3086	fragment	Middle of puzzle row Ernte
+I057	bazar-1888-314	53	2659,3089,2837,3116	useful	Complete puzzle row Eleve
+I058	bazar-1888-534	95	864,3961,1167,3990	useful	Numbered music catalogue entry
+I059	bazar-1888-534	95	850,3989,1086,4018	useful	Numbered music catalogue entry
+I060	bazar-1888-534	95	851,4016,1329,4045	useful	Numbered music catalogue entry
+I061	bazar-1888-534	95	852,4043,1329,4072	useful	Numbered music catalogue entry
+I062	bazar-1888-534	95	852,4070,1389,4099	useful	Numbered music catalogue entry
+I063	bazar-1888-534	95	852,4097,1385,4125	useful	Numbered music catalogue entry
+I064	bazar-1888-534	95	852,4125,1389,4153	useful	Numbered music catalogue entry
+I065	bazar-1888-534	95	852,4152,1390,4180	useful	Numbered music catalogue entry
+I066	bazar-1888-534	95	852,4166,1390,4207	useful	Edition and price information
+I067	bazar-1888-534	95	852,4205,1391,4234	useful	Edition and price information
+I068	bazar-1888-534	96	262,4263,1390,4291	useful	Recommendation and publisher information
+I069	bazar-1888-534	96	262,4290,1391,4323	useful	Recommendation and publisher information
+I070	bazar-1888-534	96	465,4318,1194,4345	useful	Recommendation and publisher information
+I071	bazar-1888-534	96	263,4344,1391,4372	useful	Recommendation and publisher information
+I072	bazar-1888-534	96	355,4370,1306,4408	useful	Recommendation and publisher information
+I073	bazar-1888-534	98	2113,1140,2338,1168	useful	Gegründet 1873
+I074	bazar-1888-534	97	1654,4116,2021,4151	useful	Italic instructions or prices
+I075	bazar-1888-534	97	1615,4151,2019,4185	useful	Italic instructions or prices
+I076	bazar-1888-534	100	2655,1823,2881,1850	useful	Readable ad opening without decorated initial
+I077	bazar-1888-534	100	2661,1845,2881,1875	useful	Book advertisement introduction
+I078	bazar-1888-534	100	2661,1868,2881,1893	useful	Book advertisement introduction
+I079	bazar-1888-534	100	2579,1890,2881,1916	useful	Book advertisement introduction
+I080	bazar-1888-534	100	2580,1914,2809,1940	useful	Book advertisement introduction
+I081	bazar-1888-534	99	2199,2416,2538,2434	false_positive	Dotted ornamental border
+I082	bazar-1888-534	102	2933,1819,3140,1851	useful	Cookbook listing
+I083	bazar-1888-534	102	2939,1846,3123,1880	useful	Cookbook listing
+I084	bazar-1888-534	102	2937,1873,3140,1900	useful	Cookbook listing
+I085	bazar-1888-534	102	2939,1895,3141,1923	useful	Cookbook listing
+I086	bazar-1888-534	102	2940,1918,3140,1945	useful	Cookbook listing
+I087	bazar-1888-534	102	2941,1940,3141,1968	useful	Cookbook listing
+I088	bazar-1888-534	102	2939,1962,3141,1988	useful	Cookbook listing
+I089	bazar-1888-534	102	2934,1986,3143,2022	useful	Des Weibes Glück listing
+I090	bazar-1888-534	102	2939,2016,3144,2043	useful	Des Weibes Glück listing
+I091	bazar-1888-534	102	2939,2039,3142,2064	useful	Des Weibes Glück listing
+I092	bazar-1888-534	102	2940,2061,3141,2085	useful	Des Weibes Glück listing
+I093	bazar-1888-534	102	2939,2085,3139,2109	useful	Des Weibes Glück listing
+I094	bazar-1888-534	102	2940,2106,3141,2132	useful	Des Weibes Glück listing
+I095	bazar-1888-534	102	2935,2130,3110,2166	useful	Lenzesblüten listing
+I096	bazar-1888-534	102	2943,2160,3142,2185	useful	Lenzesblüten listing
+I097	bazar-1888-534	102	2941,2183,3142,2206	useful	Lenzesblüten listing
+I098	bazar-1888-534	102	2941,2205,3143,2231	useful	Lenzesblüten listing
+I099	bazar-1888-534	102	2941,2228,3138,2253	useful	Lenzesblüten listing
+I100	bazar-1888-534	102	2942,2250,3143,2277	useful	Lenzesblüten listing
+I101	bazar-1888-534	102	2942,2272,3138,2297	useful	Lenzesblüten listing
+I102	bazar-1888-534	102	2937,2299,3144,2328	useful	Unsere Frauen listing
+I103	bazar-1888-534	102	2943,2326,3143,2351	useful	Unsere Frauen listing
+I104	bazar-1888-534	102	2944,2349,3139,2377	useful	Unsere Frauen listing
+I105	bazar-1888-534	102	2944,2371,3144,2396	useful	Unsere Frauen listing
+I106	bazar-1888-534	102	2943,2394,3145,2418	useful	Unsere Frauen listing
+I107	bazar-1888-534	102	2945,2413,3145,2443	useful	Unsere Frauen listing
+I108	bazar-1888-534	102	2945,2438,3145,2467	useful	Unsere Frauen listing
+I109	bazar-1888-534	102	2945,2460,3139,2489	useful	Unsere Frauen listing
+I110	bazar-1888-534	102	2946,2482,3141,2507	useful	Unsere Frauen listing
+I111	bazar-1888-534	102	2940,2509,3143,2542	useful	Deutsches Liebesleben listing
+I112	bazar-1888-534	102	2945,2536,3150,2561	useful	Deutsches Liebesleben listing
+I113	bazar-1888-534	102	2946,2558,3146,2583	useful	Deutsches Liebesleben listing
+I114	bazar-1888-534	102	2946,2581,3141,2606	useful	Deutsches Liebesleben listing
+I115	bazar-1888-534	102	2945,2603,3147,2628	useful	Deutsches Liebesleben listing
+I116	bazar-1888-534	102	2946,2626,3093,2650	useful	Deutsches Liebesleben listing
+I117	bazar-1888-534	103	2940,2652,3152,2679	useful	Born der Lebensweisheit listing
+I118	bazar-1888-534	103	2946,2679,3148,2703	useful	Born der Lebensweisheit listing
+I119	bazar-1888-534	103	2948,2701,3147,2726	useful	Born der Lebensweisheit listing
+I120	bazar-1888-534	103	2946,2724,3147,2749	useful	Born der Lebensweisheit listing
+I121	bazar-1888-534	103	2948,2746,3149,2771	useful	Born der Lebensweisheit listing
+I122	bazar-1888-534	103	2946,2768,3149,2798	useful	Born der Lebensweisheit listing
+I123	bazar-1888-534	103	2947,2791,3150,2819	useful	Born der Lebensweisheit listing
+I124	bazar-1888-534	103	2948,2813,3149,2838	useful	Born der Lebensweisheit listing
+I125	bazar-1888-534	103	2948,2835,3150,2865	useful	Born der Lebensweisheit listing
+I126	bazar-1888-534	103	2948,2858,3150,2886	useful	Born der Lebensweisheit listing
+I127	bazar-1888-534	103	2949,2880,3151,2907	useful	Born der Lebensweisheit listing
+I128	bazar-1888-534	103	2949,2903,3151,2928	useful	Born der Lebensweisheit listing
+I129	bazar-1888-534	103	2949,2925,3152,2950	useful	Born der Lebensweisheit listing
+I130	bazar-1888-534	103	2949,2948,3144,2972	useful	Born der Lebensweisheit listing
+I131	bazar-1888-534	101	2652,3435,2702,3453	useful	Standalone byline connector von
+I132	bazar-1898-011	25	2001,1590,2028,1596	false_positive	Isolated separator dash
+I133	bazar-1898-011	24	175,3461,195,3467	false_positive	Isolated separator dash
+I134	1898-04_page01	11	1515,293,1583,327	false_positive	Lace ornament above masthead
+I135	1898-04_page01	12	1366,314,2157,536	useful	Masthead word Illustrirte
+I136	1899-07_page02	29	1788,3154,1865,3191	useful	Caption word Das
+I137	1900-06_page03	26	2382,2212,2490,2244	useful	Nr. 36
+I138	1900-06_page03	25	410,4572,528,4605	useful	Nr. 44
+I139	1912-04_page05	32	76,2938,107,2953	false_positive	Textile edge pattern
+I140	1912-04_page05	32	70,3224,110,3241	false_positive	Textile edge pattern
+I141	1912-11_page14	47	1668,1896,1926,1921	useful	Seidenstoff-Export
+I142	1912-11_page14	48	1980,1898,2197,1924	useful	Königl. Hoflief.

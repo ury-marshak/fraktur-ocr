@@ -1,6 +1,6 @@
 # From a scanned page to an OCR review
 
-The current workflow produces **two transcriptions per detected line and a list of disagreements**. It does not choose a winner, save human corrections, or train a model. Use the HTML for visual review and the JSON for downstream processing.
+The current workflow produces **two transcriptions per detected line and a list of disagreements**. It selects a configurable reading for export but does not adjudicate disagreements, save human corrections, or train a model. Use the HTML for visual review and the JSON for downstream processing.
 
 ## 1. Run a page or an issue
 
@@ -23,10 +23,33 @@ Use full-page scans, not isolated line strips. The default output directory is `
 ```text
 tmp/dual/1912-07/page09/
 ├── review.html
+├── alto.xml
 └── lines.json
 ```
 
 **Use a different output directory for each issue.** Duplicate stems in one invocation are rejected, and a later run with the same output path replaces the previous files. Keep review notes outside the generated files. The subshell confines the environment and cache settings to this run.
+
+## Batch processing
+
+```bash
+source kraken-env.sh
+python3 -m fraktur_ocr.batch /path/to/issues /path/to/volume.pdf -o tmp/collection
+```
+
+Directories are scanned recursively in lexical order for JPEG, PNG, TIFF and PDF. Hidden directory entries and the output tree are skipped. PDFium renders one page at a time (`--dpi 300` by default); multipage TIFFs are extracted one frame at a time. Images use stored raster orientation. Inputs remain unchanged. Models load once, on the first uncached page. Use only one writer per output directory.
+
+- Batch `--segmentation auto` uses `quarters` for landscape images at least 8,000 pixels wide (for PDFs, width at 300 DPI), otherwise `simple`. This is a heuristic for these collections, not general layout classification. Low-resolution patterns and large double-page spreads may need an explicit override: `--segmentation quarters`, `simple` or `baseline`. Legacy `dual_ocr.py` still defaults to baseline.
+- Each page lives in `pages/<stem>-<path-hash>/<one-based-page-number>/`. The same absolute source path maps to the same directory when retried. The index is the physical PDF page or TIFF frame, not the printed page number. A single image is page 1. Moving a source creates a new identity.
+- `manifest.jsonl` logs one event per attempted or skipped page (including failures, timing, run ID and relative output directory). Use the latest event for a source/page, not a count of all events. `configs/<config_id>.json` records options, package versions, application code digest and model/decoder hashes. Exit status is 1 if any pages failed, 2 if no pages were found. Check failures before using an older output folder.
+- Rerun the same command to resume. Only pages with a matching `complete.json` receipt and intact output hashes are skipped. The receipt is written last. Input content, configuration, code or model changes invalidate results; changing a PDF invalidates all its pages. Use `--force` after external changes such as an ImageMagick upgrade. Keep corrections outside generated folders. `--no-review` omits the embedded-image HTML to save space.
+
+### ALTO and future PDF text layers
+
+Each page has a UTF-8 `alto.xml` in the [Library of Congress ALTO 4.4 format](https://www.loc.gov/standards/alto/v4/alto-4-4.xsd). `TextLine` carries HPOS, VPOS, WIDTH and HEIGHT in pixels. One `String` holds the whole line in CONTENT. There are no fabricated token coordinates or calibrated scores. Block runs follow estimated reading order. Blank pages have an empty PrintSpace.
+
+Both CLIs select raw Eynollah for `text` and ALTO by default. `--text-source german_print` changes the exported reading without discarding either model. ALTO replaces XML-invalid characters with U+FFFD. Both outputs include the absolute input path; redact it before publication if necessary.
+
+For an unrotated PDF with a zero-origin page of W × H points and a rendered raster w × h pixels, a JSON box [l,t,r,b] corresponds to the PDF rectangle [l·W/w, (h−b)·H/h, r·W/w, (h−t)·H/h]. Use the actual rendered dimensions rather than nominal DPI because of rounding. For rotated pages or nonzero crop origins, use the inverse renderer transform. This is a line rectangle, not a typographic baseline. No PDF is rewritten. Exact word highlighting requires word alignment beyond these line detections.
 
 ### Default models and alternatives
 
@@ -89,10 +112,13 @@ Clear **Conflicts only**, then sort by closest runner-up or highest mean/peak en
 
 ## 5. Use the JSON
 
+The internal [page schema v1](schemas/page-v1.schema.json) records `schema_version`, `width`, `height`, `page_number`, selected segmentation, `text_source` and timing. Batch pages also record the original file SHA-256, the configuration ID and PDF render DPI (null for images).
+
 `lines.json` contains the absolute source path (`source`), all detected `lines` in estimated reading order, and `conflict_ids`. Each line has:
 
 - `id`: zero-based within this page; `region`: the detected region number.
-- `box`: approximate page coordinates `[left, top, right, bottom]` in pixels. A rectangular crop alone will not reproduce masking and deskew.
+- `box`: approximate page coordinates `[left, top, right, bottom]` in pixels from the top-left; right and bottom are exclusive. A rectangular crop alone will not reproduce masking and deskew.
+- `text`: the selected raw reading, also emitted in ALTO.
 - `raw` and `normalized`: each keyed by `german_print` and `eynollah`.
 - `conflict`: whether normalized readings differ; `edits`: paired character spans in those **normalized** strings, not raw text or pixel coordinates.
 - `ctc`: per-model diagnostics keyed like `raw`. The TensorFlow reference returns null for Eynollah only. Rebuild the Rust extension after upgrading from a text-only decoder.

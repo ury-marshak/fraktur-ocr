@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fraktur OCR page v1",
+  "type": "object",
+  "required": ["schema_version", "source", "page_number", "width", "height", "coordinates", "segmentation", "text_source", "lines", "conflict_ids"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "source": {"type": "string"},
+    "page_number": {"type": "integer", "minimum": 1},
+    "width": {"type": "integer", "minimum": 1},
+    "height": {"type": "integer", "minimum": 1},
+    "coordinates": {"const": "pixels:top-left:xyxy-exclusive"},
+    "segmentation": {"enum": ["simple", "quarters", "baseline"]},
+    "text_source": {"enum": ["eynollah", "german_print"]},
+    "lines": {"type": "array", "items": {"$ref": "#/$defs/line"}},
+    "conflict_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/index"}},
+    "source_sha256": {"$ref": "#/$defs/sha256"},
+    "config_id": {"$ref": "#/$defs/sha256"},
+    "pdf_render_dpi": {"type": ["integer", "null"], "minimum": 1},
+    "seconds": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}}
+  },
+  "$defs": {
+    "index": {"type": "integer", "minimum": 0},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "pair": {"type": "object", "required": ["german_print", "eynollah"]},
+    "readings": {"$ref": "#/$defs/pair", "additionalProperties": {"type": "string"}},
+    "signal": {
+      "type": ["object", "null"],
+      "required": ["frames", "mean_entropy_bits", "max_entropy_bits", "runner_up_ratio", "alternatives"],
+      "properties": {
+        "frames": {"$ref": "#/$defs/index"},
+        "mean_entropy_bits": {"type": "number"},
+        "max_entropy_bits": {"type": "number"},
+        "runner_up_ratio": {"type": ["number", "null"]},
+        "alternatives": {"type": "array", "items": {
+          "type": "object", "required": ["text", "score_ratio", "log_gap"],
+          "properties": {"text": {"type": "string"}, "score_ratio": {"type": "number"}, "log_gap": {"type": "number"}}
+        }}
+      }
+    },
+    "line": {
+      "type": "object",
+      "required": ["id", "region", "box", "text", "raw", "normalized", "conflict", "edits", "ctc"],
+      "properties": {
+        "id": {"$ref": "#/$defs/index"},
+        "region": {"$ref": "#/$defs/index"},
+        "box": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/index"}},
+        "text": {"type": "string"},
+        "raw": {"$ref": "#/$defs/readings"},
+        "normalized": {"$ref": "#/$defs/readings"},
+        "conflict": {"type": "boolean"},
+        "edits": {"type": "array", "items": {
+          "$ref": "#/$defs/pair",
+          "additionalProperties": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/index"}}
+        }},
+        "ctc": {"$ref": "#/$defs/pair", "additionalProperties": {"$ref": "#/$defs/signal"}}
+      }
+    }
+  }
+}

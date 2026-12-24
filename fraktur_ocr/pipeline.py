@@ -128,6 +128,57 @@ def tensorflow_predictor():
     return predict
 
 
+class Engine:
+    """Reusable inference state for one run, shared by both CLIs."""
+    def __init__(self, layout='mlx-fused', eynollah_backend='mlx-fp32', threads=8):
+        self.layout_backend = layout
+        self.eynollah_backend = eynollah_backend
+        self.layout = load_layout(layout)
+        self.gp = gp_model.load(threads)
+        self.decoder = 'tensorflow' if eynollah_backend == 'tensorflow' else 'rust'
+        if self.decoder == 'rust':
+            from fraktur_ocr.recognition.mlx_eynollah import Eynollah
+            dtype = mx.float32 if eynollah_backend == 'mlx-fp32' else mx.float16
+            self.predict = partial(Eynollah(dtype, threads=threads).predict, signals=True)
+        else:
+            self.predict = tensorflow_predictor()
+
+    def recognize(self, image, segmentation, text_source, *, source=None, page_number=1):
+        start = perf_counter()
+        with Image.open(image) as im:
+            width, height = im.size
+        lines = list(segment(image, self.layout, segmentation))
+        segmented = perf_counter()
+        german = list(german_print(lines, *self.gp))
+        first = perf_counter()
+        general = list(eynollah(lines, self.predict)) if lines else []
+        second = perf_counter()
+        rows = []
+        for i, ((region, box, _, _), (a, gp), (b, ey)) in enumerate(zip(lines, german, general, strict=True)):
+            row = dict(id=i, region=region, box=box, **compare(a, b), ctc=dict(german_print=gp, eynollah=ey))
+            row['text'] = row['raw'][text_source]
+            rows.append(row)
+        page = dict(schema_version=1, source=str((source or image).resolve()), page_number=page_number,
+                    width=width, height=height, coordinates='pixels:top-left:xyxy-exclusive',
+                    segmentation=segmentation, text_source=text_source, eynollah_backend=self.eynollah_backend,
+                    ctc_decoder=self.decoder, german_print_decoder='rust', beam_width=10,
+                    layout_backend=self.layout_backend, lines=rows,
+                    conflict_ids=[r['id'] for r in rows if r['conflict']],
+                    seconds=dict(layout=segmented-start, german_print=first-segmented, eynollah=second-first))
+        return page, lines
+
+
+def write_page(folder, page, lines, review=True):
+    from fraktur_ocr.alto import render
+    folder.mkdir(parents=True, exist_ok=True)
+    xml = render(page)
+    if review:
+        title = f"{Path(page['source']).name} · page {page['page_number']}"
+        (folder / 'review.html').write_text(report(title, page['lines'], lines), encoding='utf-8')
+    (folder / 'alto.xml').write_text(xml, encoding='utf-8')
+    (folder / 'lines.json').write_text(json.dumps(page, ensure_ascii=False, allow_nan=False, indent=2) + '\n', encoding='utf-8')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('pages', nargs='+', type=Path)
@@ -139,47 +190,23 @@ def main():
                         help='Segmentation networks only; default: mlx-fused (E3 FP32)')
     parser.add_argument('--segmentation', choices=['baseline', 'simple', 'quarters'], default='baseline',
                         help='Full page only, add two vertical strips, or prioritize four overlapping pattern strips')
+    parser.add_argument('--text-source', choices=['eynollah', 'german_print'], default='eynollah')
     args = parser.parse_args()
     if args.ctc_threads is not None and not 1 <= args.ctc_threads <= 64:
         parser.error('--ctc-threads requires Rust and a count between 1 and 64')
     if len({p.stem.casefold() for p in args.pages}) != len(args.pages):
         parser.error('Page stems must be unique within an output directory')
 
-    layout = load_layout(args.layout)
-    gp = gp_model.load(args.ctc_threads or 8)
-    if args.eynollah in ('mlx', 'mlx-fp32'):
-        from fraktur_ocr.recognition.mlx_eynollah import Eynollah
-        decoder = 'rust'
-        dtype = mx.float32 if args.eynollah == 'mlx-fp32' else mx.float16
-        predict = partial(Eynollah(dtype, threads=args.ctc_threads or 8).predict, signals=True)
-    else:
-        decoder = 'tensorflow'
-        predict = tensorflow_predictor()
+    engine = Engine(args.layout, args.eynollah, args.ctc_threads or 8)
     for source in args.pages:
-        start = perf_counter()
-        lines = list(segment(source, layout, args.segmentation))
-        segmented = perf_counter()
-        german = list(german_print(lines, *gp))
-        first = perf_counter()
-        general = list(eynollah(lines, predict))
-        second = perf_counter()
-        readings = zip(lines, german, general, strict=True)
-        rows = [dict(id=i, region=region, box=box, **compare(a, b),
-                     ctc=dict(german_print=gp_ctc, eynollah=ey_ctc))
-                for i, ((region, box, _, _), (a, gp_ctc), (b, ey_ctc)) in enumerate(readings)]
-        conflicts = [r for r in rows if r['conflict']]
+        page, lines = engine.recognize(source, args.segmentation, args.text_source)
         folder = args.output / source.stem
-        folder.mkdir(parents=True, exist_ok=True)
-        data = dict(source=str(source.resolve()), eynollah_backend=args.eynollah,
-                    ctc_decoder=decoder, german_print_decoder='rust', beam_width=10, layout_backend=args.layout,
-                    lines=rows, conflict_ids=[r['id'] for r in conflicts])
-        if args.segmentation != 'baseline':
-            data['segmentation'] = args.segmentation
-        (folder / 'lines.json').write_text(json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + '\n')
-        (folder / 'review.html').write_text(report(source.name, rows, lines))
-        print(f'Layout and crops {segmented-start:.3f}s | German Print {first-segmented:.3f}s | '
-              f'Eynollah ({args.eynollah}) {second-first:.3f}s | review {perf_counter()-second:.3f}s')
-        print(f'{source}: {len(rows)} lines, {len(conflicts)} conflicts → {folder}', flush=True)
+        start = perf_counter()
+        write_page(folder, page, lines)
+        times = page['seconds']
+        print(f"Layout and crops {times['layout']:.3f}s | German Print {times['german_print']:.3f}s | "
+              f"Eynollah ({args.eynollah}) {times['eynollah']:.3f}s | export {perf_counter()-start:.3f}s")
+        print(f"{source}: {len(lines)} lines, {len(page['conflict_ids'])} conflicts → {folder}", flush=True)
 
 
 if __name__ == '__main__':
