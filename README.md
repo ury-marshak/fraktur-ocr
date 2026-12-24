@@ -13,6 +13,13 @@ open tmp/dual/annoshow-plus/review.html
 
 Pass multiple full-page scans with distinct filename stems to load the models once. Each run replaces `review.html` and `lines.json` under `<output>/<stem>/`. Use `-o` to change the output directory. See [workflow.md](workflow.md) for batch processing, backend options, conflict review and the JSON format.
 
+Optional segmentation modes (use separate output directories for comparisons):
+
+- `--segmentation simple` keeps full-page lines and adds nonduplicate detections from two 60%-wide vertical strips.
+- `--segmentation quarters` prioritizes four overlapping 40%-wide vertical strips on sewing patterns and fills gaps from the full page. This can replace coarse full-page lines. The strips span 0–40%, 20–60%, 40–80% and 60–100% of the sheet. On four held-out pattern sheets this matched 251/302 sampled rows versus 245/302 for 35% strips (one-to-one box IoU ≥ 0.5, not recognition accuracy). Review bottom columns and numbered listings closely.
+
+Both merge before recognition. Check decorative grids, vertical lettering and reading order in review; false positives remain. The default is unchanged (baseline).
+
 ## Project layout
 
 | Path | Purpose |

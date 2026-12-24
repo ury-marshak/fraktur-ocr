@@ -43,7 +43,7 @@ def load_layout(backend):
     return lines, lambda gray: region_mask(gray, 'main', main.size, main)
 
 
-def segment(source, layout):
+def segment(source, layout, segmentation='baseline'):
     with Image.open(source) as image:
         original = np.asarray(image.convert('L'))
     with TemporaryDirectory(dir='tmp') as work:
@@ -51,8 +51,20 @@ def segment(source, layout):
     if gray is None or gray.shape != original.shape:
         raise ValueError(f'Enhancement failed or changed dimensions: {source}')
     # The pinned main-region model requires at least one 1088px-high tile.
-    if gray.shape[0] * 1200 < gray.shape[1] * 1088:
+    if segmentation == 'baseline' and gray.shape[0] * 1200 < gray.shape[1] * 1088:
         raise ValueError('Expected a full page, not a wide strip')
+    if segmentation == 'baseline':
+        yield from _segment_view(gray, original, layout)
+        return
+    from fraktur_ocr.layout.recovery import merge, windows
+    width = gray.shape[1]
+    base = list(_segment_view(gray, original, layout))
+    strips = [(x, r, list(_segment_view(gray[:, x:r], original[:, x:r], layout)))
+              for x, r in windows(width, segmentation)]
+    yield from merge(base, strips, width, gray=gray, prefer_strips=segmentation == 'quarters')
+
+
+def _segment_view(gray, original, layout):
     predict_tile, predict_regions = layout
     mask = line_mask(Image.fromarray(gray), predict_tile)
     labels = regions(predict_regions(gray), mask)
@@ -125,6 +137,8 @@ def main():
     parser.add_argument('--ctc-threads', type=int, help='Rust worker count (default: 8)')
     parser.add_argument('--layout', choices=['cpu', 'mlx-fp32', 'mlx-fp16', 'mlx-fused', 'mlx-split'], default='mlx-fused',
                         help='Segmentation networks only; default: mlx-fused (E3 FP32)')
+    parser.add_argument('--segmentation', choices=['baseline', 'simple', 'quarters'], default='baseline',
+                        help='Full page only, add two vertical strips, or prioritize four overlapping pattern strips')
     args = parser.parse_args()
     if args.ctc_threads is not None and not 1 <= args.ctc_threads <= 64:
         parser.error('--ctc-threads requires Rust and a count between 1 and 64')
@@ -143,7 +157,7 @@ def main():
         predict = tensorflow_predictor()
     for source in args.pages:
         start = perf_counter()
-        lines = list(segment(source, layout))
+        lines = list(segment(source, layout, args.segmentation))
         segmented = perf_counter()
         german = list(german_print(lines, *gp))
         first = perf_counter()
@@ -159,6 +173,8 @@ def main():
         data = dict(source=str(source.resolve()), eynollah_backend=args.eynollah,
                     ctc_decoder=decoder, german_print_decoder='rust', beam_width=10, layout_backend=args.layout,
                     lines=rows, conflict_ids=[r['id'] for r in conflicts])
+        if args.segmentation != 'baseline':
+            data['segmentation'] = args.segmentation
         (folder / 'lines.json').write_text(json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + '\n')
         (folder / 'review.html').write_text(report(source.name, rows, lines))
         print(f'Layout and crops {segmented-start:.3f}s | German Print {first-segmented:.3f}s | '

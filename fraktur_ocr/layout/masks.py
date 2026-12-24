@@ -25,7 +25,9 @@ def region_mask(gray, kind, size, predict_tile, batch_size=1):
     h, w = size
     width=max(1200,w);height=round(gray.shape[0]*width/gray.shape[1])
     im=cv2.resize(gray,(width,height),interpolation=cv2.INTER_AREA)
-    scores = blended_scores(im, size, predict_tile, batch_size)
+    if height < h:
+        im = cv2.copyMakeBorder(im, 0, h - height, 0, 0, cv2.BORDER_CONSTANT, value=255)
+    scores = blended_scores(im, size, predict_tile, batch_size)[:height]
     assert np.allclose(scores.sum(2),1,atol=.001)
     classes=scores.argmax(2)
     if kind=='main':

@@ -52,7 +52,9 @@ def line_mask(im, predict_tile=cpu_tile, batch_size=1):
     width = 2000
     height = round(im.height*width/im.width)
     gray = cv2.resize(np.asarray(im), (width,height), interpolation=cv2.INTER_AREA)
-    scores = blended_scores(gray, (h, w), predict_tile, batch_size)
+    if height < h:
+        gray = cv2.copyMakeBorder(gray, 0, h - height, 0, 0, cv2.BORDER_CONSTANT, value=255)
+    scores = blended_scores(gray, (h, w), predict_tile, batch_size)[:height]
     assert np.allclose(scores.sum(axis=2), 1, atol=1e-4)
     boundary = skeletonize(scores[:,:,2] >= .1)
     border = cv2.dilate(boundary.astype('B'),np.ones((3,3),'B'))
