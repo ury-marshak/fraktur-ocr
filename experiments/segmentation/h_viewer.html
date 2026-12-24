@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase H · Segmentation comparison</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0; background:#e7ecee; color:#172f40; font:14px/1.4 system-ui,sans-serif}
+header {position:sticky; top:0; z-index:2; background:white; box-shadow:0 2px 6px #132d401a}
+nav,.row,.heading,.legend,.actions {display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px}
+nav {background:#163244; color:white; padding:9px 16px}
+h1 {font-size:17px; margin:0 8px 0 0; letter-spacing:.01em}
+button,select {font:inherit; cursor:pointer; color:#17394f; border:1px solid #b7c6d0; border-radius:5px; padding:5px 8px; background:white; min-width:0}
+button:hover,select:hover {background:#ebf7ff}
+:disabled {opacity:.55; cursor:default}
+nav button {background:transparent; border:1px solid #658090; color:white}
+nav button:hover {background:#2c5368}
+nav button[aria-pressed=true] {background:#d8f3ff; color:#122f45; border-color:#d8f3ff}
+#summary {margin-left:auto; color:#d3e5ee; font-size:13px}
+.row {padding:8px 16px; gap:8px 12px}
+.filters {border-bottom:1px solid #e1e7eb}
+.filters label,.filters .field {display:grid; gap:3px; flex:1 1 106px; min-width:0; font-size:12px; font-weight:600; color:#426071}
+.filters label.wide {flex:1.6 1 164px}
+.filters .field {flex:1.8 1 205px}
+.filters select,.filters output {width:100%; font-size:14px; font-weight:400}
+.filters output {background:#edf2f5; padding:6px 8px; border-radius:5px; white-space:nowrap; text-overflow:ellipsis; overflow:hidden}
+.filters select:not(:disabled) + output,.filters select:disabled {display:none}
+#pager {display:flex; gap:3px; min-width:0}
+.tools {font-size:13px}
+.tools label {display:flex; align-items:center; gap:5px; cursor:pointer}
+input {accent-color:#126494; margin:0; width:15px; height:15px}
+.legend {margin-left:auto; gap:10px}
+.legend span {white-space:nowrap}
+.legend span:before {display:inline-block; content:''; width:11px; height:11px; border-radius:2px; margin-right:4px; background:var(--color)}
+main {display:grid; grid-template-columns:repeat(var(--cols,2),minmax(0,1fr)); gap:16px; padding:16px; align-items:start}
+article {min-width:0; background:white; border-radius:8px; overflow:hidden; box-shadow:0 1px 5px #132d4021; scroll-margin-top:var(--top)}
+@supports (grid-template-rows:subgrid) {
+  article {display:grid; grid-row:span 4; grid-template-rows:subgrid; row-gap:0; align-self:stretch}
+  .paper {align-self:start; width:100%}
+}
+.heading {justify-content:space-between; padding:10px 12px 0; gap:5px}
+h2 {font-size:16px; margin:0; overflow-wrap:anywhere}
+.actions {gap:6px}
+.actions button,a {font-size:12px; color:#005b91}
+.actions button {padding:2px 6px}
+.meta,.stats {padding:4px 12px; font-size:13px; overflow-wrap:anywhere}
+.meta {color:#4d6576}
+.stats {padding-block:6px; min-height:31px; background:#ebf5fa; font-variant-numeric:tabular-nums}
+.warn {color:#844805; background:#fff1d8}
+.paper {position:relative; background:#f5f5f0; isolation:isolate}
+img,canvas {position:absolute; inset:0; height:100%; width:100%; display:block}
+img {color:#8d4423}
+canvas {pointer-events:none}
+.paper[data-error]:after {content:attr(data-error); position:absolute; top:10px; left:10px; padding:5px; background:#fff1d8; color:#844805}
+details {position:relative}
+summary {cursor:pointer}
+summary:hover {text-decoration:underline}
+.help {position:absolute; top:calc(100% + 10px); right:0; width:min(66ch,85vw); max-height:60vh; overflow:auto; color:#233f51; background:white; padding:0 18px; box-shadow:0 3px 15px #132d4033; border-radius:6px; z-index:1}
+[hidden] {display:none!important}
+@media (max-width:900px),(max-height:600px) {header {position:static} article {scroll-margin-top:8px} .legend {margin-left:0}}
+@media (max-width:660px) {main {grid-template-columns:1fr; padding:8px} #summary {margin:0} .row,nav {padding:8px}}
+</style>
+<header>
+  <nav aria-label="Comparison view">
+    <h1>Phase H · Segmentation</h1>
+    <button data-mode="pages">Contact sheet</button>
+    <button data-mode="models">By model</button>
+    <button data-mode="arms">By geometry</button>
+    <span id="summary"></span>
+    <details><summary>Guide</summary>
+      <div class="help">
+        <p>Choose a page to jump to it. Use Models or Geometries on a card to keep its page and vary one setting. H3 arms appear where planned. To compare against the same model’s full page, select Same model and H1a.</p>
+        <p>Deployed means Eynollah H3b for bazar-1888-066 and bazar-1888-221, H1a elsewhere. A missing or incomplete side never counts as empty. Violet shows the available candidate alone when no comparison is possible.</p>
+        <p>Coverage is the union of polygons (boxes if unavailable) at preview scale. New is candidate only, lost is comparator only, common is both. Percentages are shares of the shared window area, not accuracy or recall. Cropped arms like H3h are compared only inside their footprint.</p>
+        <p>All regions excludes line boxes. Raw detections outline individual candidate shapes; hover to inspect labels and scores. Dashed boundaries are candidate windows.</p>
+      </div>
+    </details>
+    <select id="size" aria-label="Preview size">
+      <option value="2">Large · 2 columns</option><option value="1">Extra large · 1 column</option><option value="4">Compact · 4 columns</option>
+    </select>
+  </nav>
+  <div class="row filters">
+    <div class="field"><label for="page">Page</label><div id="pager"><button id="prev" title="Previous page">‹</button><select id="page"></select><button id="next" title="Next page">›</button></div></div>
+    <label>Model<select id="model"></select><output>All models</output></label>
+    <label class="wide">Geometry<select id="arm"></select><output>All planned geometries</output></label>
+    <label>Layer<select id="layer">
+      <option value="text">Text regions</option><option value="line">Lines · Eynollah</option>
+      <option value="all">All regions</option><option value="picture">Pictures</option>
+      <option value="headline">Headlines</option><option value="advertisement">Advertisements</option>
+      <option value="table">Tables</option><option value="other">Other</option>
+    </select></label>
+    <label class="wide">Comparator<select id="ref">
+      <option value="deployed">Deployed · Eynollah</option><option value="none">None · candidate only</option>
+      <option value="same">Same model</option>
+    </select></label>
+    <label class="wide">Comparator geometry<select id="refArm"><option value="same">Same geometry</option></select><output id="automatic"></output></label>
+  </div>
+  <div class="row tools">
+    <label><input id="overlay" type="checkbox" checked>Overlays</label>
+    <label><input id="edges" type="checkbox">Window boundaries</label>
+    <label><input id="diff" type="checkbox">Only differences</label>
+    <label title="Outline all candidate detections in this layer, including overlaps. Hover for labels and scores."><input id="raw" type="checkbox">Raw detections</label>
+    <div class="legend" id="legend"></div>
+  </div>
+</header>
+<main></main>
+<template id="tile">
+  <article>
+    <div class="heading"><h2></h2><div class="actions">
+      <button data-mode="models">Models</button><button data-mode="arms">Geometries</button><a target="_blank" rel="noopener">Preview ↗</a>
+    </div></div>
+    <div class="meta"></div><div class="stats"></div>
+    <div class="paper"></div>
+  </article>
+</template>
+<script>
+const snapshot = __DATA__;
+__SCRIPT__
+</script>
+</html>
