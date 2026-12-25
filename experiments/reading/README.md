@@ -1,0 +1,22 @@
+# Phase M · German reading pilot, February 1913
+
+Open `tmp/phase-m/index.html` locally. This is an experimental reading edition of the eleven L3 scans, not a complete issue or a translated PDF. Select a paragraph to frame its lines, a heading to see the whole passage, or a scan line to locate the passage. Expand source lines and use the numbered buttons for scan evidence and both original OCR readings. Back returns from a reference jump. `10:129` denotes scan 10, passage starting at OCR line 129 (zero based), **not printed page 10**. Line boxes are shared when two entries appear on the same line.
+
+## Rebuild
+
+Keep the existing `tmp/phase-l/pageNN/` directories (trace, units, L3 eligibility and levels JPEG). Use Python from the project environment. No neural OCR rerun. Run modules in order from the root:
+
+1. `python3 -m experiments.reading.prepare` emits plans and hashed question sets in `tmp/phase-m/links/`.
+2. If answers aren't cached, run `experiments/reading/classify.js` in Pi Code Mode with `text(await run('links', 0))` appended. For smaller batches use start and exclusive end file indices. Only OCR passages and context markers go to OpenRouter `~perplexity/pplx-decider-latest`; no images. The script has no fallback model.
+3. `python3 -m experiments.reading.assemble` validates the scan-specific review ledger, constructs paths and prepares role questions. Run the same Code Mode script with `text(await run('roles', 0))` if needed. Use a fresh answer directory after prompt changes; hashes bind question kind and text, not prompt or model version.
+4. `python3 -m experiments.reading.report` writes the offline viewer, copies the levels previews and exports `reading.json` and `reading.txt` per page. Keep the page folders with the viewer. Answers are experimental run data, not committed. Missing answers stop a build. Reclassifying can change the measurements.
+
+For another corpus use a separate input/output tree and remove or replace the dated ledger. Do not mix pilots in one output directory. Run tests with `(source kraken-env.sh && python3 -m unittest discover -s tests)`.
+
+## Scope and results
+
+- **M1:** Preserve every admitted line once in a passage, never bridge a held line inside its unit. Fold long s and normalize range dashes for display; raw readings remain unmodified. Classify ambiguous seams using up to four lines on each side. Handle ordinary discretionary hyphens and list boundaries by rule. Choose nonbranching forward continuations, preserve competing captions separately, and subdivide inline entries using paragraph offsets. Of 1,794 lines, 537 passages contain 568 paragraph/list segments; 280 word fusions. Not every paragraph boundary is detected. Offsets are Python character indices in reconstructed text, not glyph coordinates.
+- **M2:** 29 joins cross local unit boundaries. Page 09 reconnects lines 17 and 33 around captions. Page 10 joins 52→53 across columns and 129→130 across the illustration. Passage roles are predictions, not verified catalog records. `references[].candidates` offers 121 printed-reference matches with at least one destination, 43 to other scans. Restrict `Abb.` and `Nr.` to candidate item numbers on the same scan; match `Fig.` to numbered legends on pattern sheets. These are possible text links, not artwork polygons. No article stitching across missing pages. There is no claim of complete reference coverage.
+- **M3:** `experiments/reading/feb1913.json` records a scan-assisted pilot review, tied to source SHA-256, box and original reading. Context votes are advisory only, never change digits automatically. Of 75 flagged lines, 35 amended, 26 retained for the disputed digits, eight chart-symbol cases and six unresolved. ◇ denotes an untranscribed chart symbol; recover the actual glyph from the scan. A few surrounding words and OCR slips were also corrected during inspection. This is not ground truth. Agreement can still hide errors; numeric detection compares digit sequences, not every fraction, punctuation or unit. A confirmed number does not certify the rest of the line. Neither the raw OCR nor the ink-removal policy changes.
+
+`reading.json` is the reviewable handoff: passages carry their source IDs, units, paragraph spans, accepted joins, suggested role and candidate links. `rows` retains native boxes, both readings, review flags, working transcription, and where applicable the context vote and scan-review status. Use this instead of the plain-text export when preparing translation or alignment. No translation has been generated.

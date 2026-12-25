@@ -1,0 +1,1136 @@
+{
+ "page01": {
+  "source_sha256": "12aa80e52c77dc0daecd33487f6779c6fd2966a9d031a76c5c8a51bdc52f71b8",
+  "lines": {
+   "5": {
+    "status": "confirmed",
+    "original": "Februar 1913.",
+    "box": [
+     2080,
+     209,
+     2357,
+     249
+    ]
+   },
+   "18": {
+    "status": "confirmed",
+    "original": "90 h",
+    "box": [
+     1141,
+     1278,
+     1361,
+     1372
+    ]
+   }
+  }
+ },
+ "page02": {
+  "source_sha256": "d1b288445e46c5d18d2dd15e0b6443851fa9fdf70342abfcf6a54b0ae94c0ed9",
+  "lines": {
+   "2": {
+    "status": "confirmed",
+    "original": "Extra-Beilage zu: „Illustrirte Wäsche-Zeitung“ Nr. 2. — (Verlag: John Henry Schwerin, Berlin W. 57",
+    "box": [
+     299,
+     482,
+     2605,
+     535
+    ]
+   },
+   "138": {
+    "status": "amended",
+    "original": "Breis für Kreuzslich⸗Monogramme: 25 Stichhöhe: 0,00 M., 50 Stichhöhe: 1,10 M., 75 Stichhöhe: 1,60 M. usv. Preis für Platistich⸗Monogramme: 3 ⁄% cm hoch: 0,00 M., 8 cm  9",
+    "box": [
+     297,
+     3507,
+     2585,
+     3542
+    ],
+    "reading": "Preis für Kreuzstich-Monogramme: 25 Stichhöhe: 0,60 M., 50 Stichhöhe: 1,10 M., 75 Stichhöhe: 1,60 M. usw. Preis für Plattstich-Monogramme: 3½ cm hoch: 0,60 M., 8 cm hoch"
+   }
+  }
+ },
+ "page03": {
+  "source_sha256": "44f427081a160f8190d131a5e7a328ba48d12d88005c5c133f7bbe9705f9f908",
+  "lines": {
+   "22": {
+    "status": "confirmed",
+    "original": "Lochstickerei auszuführende Musterung, die unter W 124,",
+    "box": [
+     126,
+     1630,
+     839,
+     1668
+    ]
+   },
+   "31": {
+    "status": "amended",
+    "original": "weite Taghemd Abo.",
+    "box": [
+     544,
+     1914,
+     838,
+     1946
+    ],
+    "reading": "weite Taghemd Abb. 5"
+   },
+   "59": {
+    "status": "amended",
+    "original": "Flg. 1a und b,",
+    "box": [
+     592,
+     2477,
+     830,
+     2508
+    ],
+    "reading": "Fig. 41a und b,"
+   }
+  }
+ },
+ "page09": {
+  "source_sha256": "54632c843a47866bf5e62e44737450b27f3995e8f6e7a073a4eb751ba2fe862e",
+  "lines": {
+   "18": {
+    "status": "uncertain",
+    "original": "Honograum 23.",
+    "box": [
+     109,
+     566,
+     334,
+     601
+    ]
+   },
+   "56": {
+    "status": "amended",
+    "original": "ergänzt eine R7cm breite, 283 cm weite, in drei",
+    "box": [
+     115,
+     1895,
+     850,
+     1933
+    ],
+    "reading": "ergänzt eine 37 cm breite, 285 cm weite, in drei"
+   },
+   "57": {
+    "status": "amended",
+    "original": "Säume abgenähte Plisseefrisur; 12 cm breite Plissee⸗",
+    "box": [
+     117,
+     1926,
+     850,
+     1966
+    ],
+    "reading": "Säume abgenähte Plisseefrisur; 1½ cm breite Plissee⸗"
+   },
+   "61": {
+    "status": "uncertain",
+    "original": "Monogramme H5. und Hi1l.",
+    "box": [
+     147,
+     1784,
+     535,
+     1817
+    ]
+   },
+   "63": {
+    "status": "confirmed",
+    "original": "Nr. 114. Morgenrock für Damen. Hierzu",
+    "box": [
+     169,
+     2050,
+     848,
+     2088
+    ]
+   },
+   "71": {
+    "status": "amended",
+    "original": "Abb. 10,5,",
+    "box": [
+     1009,
+     2300,
+     1144,
+     2329
+    ],
+    "reading": "Abb. 105,"
+   },
+   "146": {
+    "status": "confirmed",
+    "original": "und 0,40 M. von der Re⸗",
+    "box": [
+     1651,
+     591,
+     2026,
+     620
+    ]
+   },
+   "168": {
+    "status": "uncertain",
+    "original": "Monograum 22.",
+    "box": [
+     2151,
+     544,
+     2393,
+     577
+    ]
+   },
+   "173": {
+    "status": "amended",
+    "original": "Normalschnitte Nr. W 146—1461, in Grösse II erhältlich.",
+    "box": [
+     1528,
+     3434,
+     2313,
+     3465
+    ],
+    "reading": "Normalschnitte Nr. W 1460—1461, in Grösse II erhältlich."
+   },
+   "55": {
+    "status": "amended",
+    "original": "der Schnittübersicht Fig. 191 herzurichtenden Unterrock⸗",
+    "box": [
+     115,
+     1863,
+     850,
+     1905
+    ],
+    "reading": "der Schnittübersicht Fig. 191 herzurichtenden Unterrock"
+   }
+  }
+ },
+ "page10": {
+  "source_sha256": "93526e8f6b163c9cd5daa97926974783ebfe75b860e92ee9d90404be0586a193",
+  "lines": {
+   "0": {
+    "status": "amended",
+    "original": "Erstlings-Russtattung nach deutscher und englischer Rrk.",
+    "box": [
+     779,
+     176,
+     2034,
+     225
+    ],
+    "reading": "Erstlings-Ausstattung nach deutscher und englischer Art."
+   },
+   "49": {
+    "status": "confirmed",
+    "original": "vor dem Zu-",
+    "box": [
+     244,
+     1491,
+     378,
+     1524
+    ]
+   },
+   "53": {
+    "status": "amended",
+    "original": "den Vorderteil der aus weißem Flanell gefertigten Bluse, Abb. 6, für die Fig. 142— 145",
+    "box": [
+     1443,
+     306,
+     2566,
+     340
+    ],
+    "reading": "den Vorderteil der aus weißem Flanell gefertigten Bluse, Abb. 6, für die Fig. 143—145"
+   },
+   "58": {
+    "status": "amended",
+    "original": "Nabelband, Abb. 1.",
+    "box": [
+     2331,
+     419,
+     2568,
+     453
+    ],
+    "reading": "Nabelband, Abb. 7,"
+   },
+   "64": {
+    "status": "confirmed",
+    "original": "binde, Abb. 8, ist aus",
+    "box": [
+     2332,
+     581,
+     2567,
+     614
+    ]
+   },
+   "110": {
+    "status": "confirmed",
+    "original": "bis 4. Verschiedene",
+    "box": [
+     230,
+     2906,
+     486,
+     2939
+    ]
+   },
+   "123": {
+    "status": "confirmed",
+    "original": "Zuschneideb. Nr. 41, Fig. 137—138. — Nr. 21.",
+    "box": [
+     227,
+     3258,
+     828,
+     3293
+    ]
+   },
+   "143": {
+    "status": "confirmed",
+    "original": "Fig. 53—54. — Nr. 28.",
+    "box": [
+     2233,
+     2991,
+     2552,
+     3024
+    ]
+   },
+   "148": {
+    "status": "confirmed",
+    "original": "Tragmatratzen⸗Bezug. — Nr.32.",
+    "box": [
+     2132,
+     3096,
+     2551,
+     3132
+    ]
+   },
+   "151": {
+    "status": "amended",
+    "original": "Nr. 23.",
+    "box": [
+     2459,
+     3152,
+     2550,
+     3176
+    ],
+    "reading": "Nr. 33."
+   },
+   "164": {
+    "status": "amended",
+    "original": "Bezugsquellen für Seite 9 —15: F. P. Grünseld. Hof., Berlin, Leipzigerstr. 20— 21, Nr. 1, 7-—8, 33 — 34, 54 — 55, 58 —- 61,111, 114. Frau Pohl, Berlin, Potsdamerstr. 17, Nr. 9— 10.",
+    "box": [
+     226,
+     3445,
+     2550,
+     3486
+    ],
+    "reading": "Bezugsquellen für Seite 9—15: F. P. Grünfeld, Hofl., Berlin, Leipzigerstr. 20—21, Nr. 1, 7—8, 33—34, 54—55, 58—61, 111, 114. Frau Pohl, Berlin, Potsdamerstr. 17, Nr. 9—10."
+   },
+   "165": {
+    "status": "amended",
+    "original": "Prau v. Zwicklich, Berlin⸗Wilmersdorf, Pariserstraße 50, Nr. 11, 37. M. Kühn, Berlin, Potsdamerstr. 39, Gartenh. part., Nr. 13 — 14, 20 —- 22, 449, 53. H. Jordan, Hofl., Berlin, Mark⸗",
+    "box": [
+     225,
+     3471,
+     2550,
+     3513
+    ],
+    "reading": "Frau v. Zwicklitz, Berlin-Wilmersdorf, Pariserstraße 50, Nr. 11, 37. M. Kühn, Berlin, Potsdamerstr. 39, Gartenh. part., Nr. 13—14, 20—22, 49, 53. H. Jordan, Hofl., Berlin, Mark⸗"
+   },
+   "166": {
+    "status": "confirmed",
+    "original": "grafenstraße 102 - 107, Nr. 16 - 18, 24, 30 - 31, 35, 41 - 42; 63 - 68, 72 -— 75, 78—79, 85—86, 95 — 100, 102 -— 104, 112— 113 und Erstlings⸗Ausstattung Seite 16. X. Hertzog, Berlin,",
+    "box": [
+     225,
+     3498,
+     2551,
+     3539
+    ]
+   },
+   "167": {
+    "status": "confirmed",
+    "original": "Breitestraße 15 — 18, Nr. 39 — 40, 70 — 71, 81 — 84. Fräulein Hedwig Schwarz. Soolbad Sülze in Mecklenburg, Nr. 43. J. Pzienst, Berlin⸗Friedenau, Rheinstraße 29, Nr. 50, 93.",
+    "box": [
+     225,
+     3521,
+     2550,
+     3563
+    ]
+   },
+   "3": {
+    "status": "amended",
+    "original": "Batistchision dient zur Herstellung des Hemdes. Abb. 1, für das Fig. 44—45 die",
+    "box": [
+     347,
+     289,
+     1390,
+     325
+    ],
+    "reading": "Batistchiffon dient zur Herstellung des Hemdes. Abb. 1, für das Fig. 44–45 die"
+   },
+   "7": {
+    "status": "amended",
+    "original": "Batistchisson",
+    "box": [
+     1246,
+     376,
+     1392,
+     403
+    ],
+    "reading": "Batistchiffon"
+   },
+   "14": {
+    "status": "amended",
+    "original": "übersicht.",
+    "box": [
+     273,
+     554,
+     371,
+     581
+    ],
+    "reading": "übersicht"
+   },
+   "16": {
+    "status": "amended",
+    "original": "zuschneiden.",
+    "box": [
+     260,
+     607,
+     390,
+     639
+    ],
+    "reading": "zuschneiden"
+   },
+   "17": {
+    "status": "amended",
+    "original": "it. Den Quer-",
+    "box": [
+     243,
+     633,
+     402,
+     658
+    ],
+    "reading": "ist. Den Quer-"
+   },
+   "103": {
+    "status": "amended",
+    "original": "schneidebogen.",
+    "box": [
+     242,
+     2719,
+     395,
+     2750
+    ],
+    "reading": "schneidebogen"
+   },
+   "108": {
+    "status": "amended",
+    "original": "behogen Nr. 42,",
+    "box": [
+     231,
+     2853,
+     456,
+     2885
+    ],
+    "reading": "debogen Nr. 42,"
+   },
+   "109": {
+    "status": "amended",
+    "original": "Fig. 139-141. — Nr.!",
+    "box": [
+     230,
+     2878,
+     462,
+     2906
+    ],
+    "reading": "Fig. 139–141. — Nr. 3"
+   },
+   "111": {
+    "status": "amended",
+    "original": "Sächchen. — Nr. 5.",
+    "box": [
+     230,
+     2931,
+     503,
+     2963
+    ],
+    "reading": "Jäckchen. — Nr. 5."
+   },
+   "113": {
+    "status": "amended",
+    "original": "Schnitt: Zuschudeb. Nr. 44,",
+    "box": [
+     230,
+     2985,
+     538,
+     3020
+    ],
+    "reading": "Schnitt: Zuschneideb. Nr. 44,"
+   },
+   "115": {
+    "status": "amended",
+    "original": "Habelband. — Nr. 8. Leib⸗",
+    "box": [
+     228,
+     3041,
+     581,
+     3074
+    ],
+    "reading": "Nabelband. — Nr. 8. Leib-"
+   },
+   "118": {
+    "status": "amended",
+    "original": "Wichelband. — Nr. 10 — 13. Ver⸗",
+    "box": [
+     227,
+     3123,
+     659,
+     3154
+    ],
+    "reading": "Wickelband. — Nr. 10–13. Ver-"
+   },
+   "125": {
+    "status": "amended",
+    "original": "Nr. 37, Fig. 126 – 130. — Nr. 22. Nachtroch. Schnitt:",
+    "box": [
+     226,
+     3314,
+     956,
+     3348
+    ],
+    "reading": "Nr. 37, Fig. 126–130. — Nr. 22. Nachtrock. Schnitt:"
+   },
+   "127": {
+    "status": "amended",
+    "original": "die Beschreibung. — Nr. 23. Windelhöschen. Schnitt: Zuschneidebogen Nr 43. Fig.",
+    "box": [
+     225,
+     3367,
+     1300,
+     3404
+    ],
+    "reading": "die Beschreibung. — Nr. 23. Windelhöschen. Schnitt: Zuschneidebogen Nr. 43, Fig. 142."
+   },
+   "131": {
+    "status": "amended",
+    "original": "Schnitt: Zu",
+    "box": [
+     2412,
+     2672,
+     2545,
+     2705
+    ],
+    "reading": "Schnitt: Zu-"
+   },
+   "135": {
+    "status": "amended",
+    "original": "Nr. 26. Jäch⸗",
+    "box": [
+     2365,
+     2778,
+     2551,
+     2811
+    ],
+    "reading": "Nr. 26. Jäck-"
+   },
+   "137": {
+    "status": "amended",
+    "original": "Zuschneidebogen.",
+    "box": [
+     2348,
+     2832,
+     2537,
+     2863
+    ],
+    "reading": "Zuschneidebogen"
+   },
+   "138": {
+    "status": "amended",
+    "original": "Nr. 12, Fig. 47.",
+    "box": [
+     2323,
+     2858,
+     2550,
+     2890
+    ],
+    "reading": "Nr. 12, Fig. 47"
+   },
+   "142": {
+    "status": "amended",
+    "original": "Zuschneidebogen Nr.. 14,",
+    "box": [
+     2252,
+     2965,
+     2552,
+     2999
+    ],
+    "reading": "Zuschneidebogen Nr. 14,"
+   },
+   "162": {
+    "status": "amended",
+    "original": "Chemisch gereinigte Mull-Mlundtücher. — Nr. 41. Stiefel. — Nr. 42. Armbänder.",
+    "box": [
+     1415,
+     3368,
+     2509,
+     3403
+    ],
+    "reading": "Chemisch gereinigte Mull-Mundtücher. — Nr. 41. Stiefel. — Nr. 42. Armbänder."
+   },
+   "60": {
+    "status": "amended",
+    "box": [
+     2332,
+     473,
+     2562,
+     505
+    ],
+    "original": "ein 11 cm im Qua",
+    "reading": "ein 11 cm im Qua-"
+   },
+   "61": {
+    "status": "amended",
+    "box": [
+     2332,
+     500,
+     2560,
+     534
+    ],
+    "original": "drat messender, don",
+    "reading": "drat messender, dop-"
+   },
+   "65": {
+    "status": "amended",
+    "box": [
+     2330,
+     608,
+     2568,
+     640
+    ],
+    "original": "feinem, doppeltem",
+    "reading": "feinem, doppeltem"
+   },
+   "66": {
+    "status": "amended",
+    "box": [
+     2330,
+     634,
+     2567,
+     667
+    ],
+    "original": "Flanell nach Fig. 51.",
+    "reading": "Flanell nach Fig. 51"
+   }
+  }
+ },
+ "page13": {
+  "source_sha256": "5638223ab343a1fb291fa598a52fb6da8037d6507bfcdcf726c55b6435ade27d",
+  "lines": {
+   "48": {
+    "status": "confirmed",
+    "original": "2—4 Jahren. Blauer",
+    "box": [
+     520,
+     811,
+     842,
+     848
+    ]
+   },
+   "80": {
+    "status": "uncertain",
+    "original": "1—2 Jahren. Hierzu Nr. 48–49.",
+    "box": [
+     160,
+     2080,
+     586,
+     2112
+    ]
+   },
+   "104": {
+    "status": "confirmed",
+    "original": "gewebte Bordüren und mit rotem Garn nach Abb. 48—49 ausge⸗",
+    "box": [
+     1648,
+     1277,
+     2441,
+     1310
+    ]
+   },
+   "154": {
+    "status": "confirmed",
+    "original": "75 zu 55 cm große, mit 8 cm breiter Frisur ab⸗",
+    "box": [
+     87,
+     2474,
+     663,
+     2511
+    ]
+   },
+   "168": {
+    "status": "amended",
+    "original": "83 auf 93 treffend, eingefügt. Schnur begrenzt die Außenränder.",
+    "box": [
+     88,
+     2742,
+     864,
+     2777
+    ],
+    "reading": "93 auf 93 treffend, eingefügt. Schnur begrenzt die Außenränder."
+   }
+  }
+ },
+ "page17": {
+  "source_sha256": "d16ccee2ab04797e0ca5e0d4db9b17c6d67d17ee7760a6a93127ae84cd938efd",
+  "lines": {
+   "37": {
+    "status": "amended",
+    "original": "von John Henry Schwerin, Berlin W. 57, Kurfürstenstrasse 1516",
+    "box": [
+     1312,
+     733,
+     2354,
+     763
+    ],
+    "reading": "von John Henry Schwerin, Berlin W. 57, Kurfürstenstrasse 15/16"
+   },
+   "49": {
+    "status": "confirmed",
+    "original": "kosten pro Schnitt 50 Pf. (60 heller) und 10 Pf. (10 heller) Porto.",
+    "box": [
+     1311,
+     1074,
+     2354,
+     1111
+    ]
+   },
+   "51": {
+    "status": "confirmed",
+    "original": "und kosten deshalb 1 M. (1 Kr. 20 h.) und 10 Pf. (10 h.) Porto.",
+    "box": [
+     1313,
+     1126,
+     2179,
+     1159
+    ]
+   },
+   "192": {
+    "status": "amended",
+    "original": "anweisung ist Mk. 530 bei Einsendung des Betrages durch",
+    "box": [
+     995,
+     3261,
+     1852,
+     3297
+    ],
+    "reading": "anweisung ist Mk. 5,30 bei Einsendung des Betrages durch"
+   },
+   "193": {
+    "status": "amended",
+    "original": "Postanweisung. Mk. 550 bei Sendung unter Nachnahme.",
+    "box": [
+     996,
+     3287,
+     1791,
+     3318
+    ],
+    "reading": "Postanweisung. Mk. 5,50 bei Sendung unter Nachnahme."
+   },
+   "195": {
+    "status": "amended",
+    "original": "Depots: Berlin, Hadra-Apotheke, Spandauer Strasse 7;",
+    "box": [
+     1037,
+     3356,
+     1850,
+     3392
+    ],
+    "reading": "Depots: Berlin, Hadra-Apotheke, Spandauer Strasse 77;"
+   },
+   "225": {
+    "status": "amended",
+    "original": "Preis nur * Mark.",
+    "box": [
+     1904,
+     3316,
+     2415,
+     3368
+    ],
+    "reading": "Preis nur 1 Mark."
+   }
+  }
+ },
+ "page19": {
+  "source_sha256": "792834e872057f423e1e06aba290dfe513635e6eda4a698236fbd08f9c151e83",
+  "lines": {
+   "2": {
+    "status": "amended",
+    "original": "Vorderer Rand. G",
+    "box": [
+     2483,
+     6053,
+     2811,
+     6119
+    ],
+    "reading": "Vorderer Rand. 6"
+   },
+   "46": {
+    "status": "confirmed",
+    "original": "Fig. 41 a. Vorderer u. hinterer Beinkleidteil —",
+    "box": [
+     8171,
+     344,
+     8897,
+     389
+    ]
+   },
+   "47": {
+    "status": "amended",
+    "original": "Fig. 41b. (mit Durchschnittlinie, verkürzt)4 —= * =",
+    "box": [
+     8170,
+     380,
+     9045,
+     427
+    ],
+    "reading": "Fig. 41b. (mit Durchschnittlinie, verkürzt)"
+   },
+   "49": {
+    "status": "amended",
+    "original": "Fig. 43. Schnittübersicht beider Teile. ++",
+    "box": [
+     8171,
+     438,
+     9044,
+     489
+    ],
+    "reading": "Fig. 43. Schnittübersicht beider Teile."
+   },
+   "80": {
+    "status": "amended",
+    "original": "Fig. 17. Hälfte des Ober⸗ und Unterärmels  ° — 0 —",
+    "box": [
+     7245,
+     1435,
+     8146,
+     1487
+    ],
+    "reading": "Fig. 17. Hälfte des Ober- und Unterärmels"
+   },
+   "141": {
+    "status": "amended",
+    "original": "Fig. 36. H.d vord. u. hint. Rumpfteiles (vrk.) . —",
+    "box": [
+     7238,
+     4320,
+     8060,
+     4368
+    ],
+    "reading": "Fig. 36. H. d. vord. u. hint. Rumpfteiles (vrk.)"
+   },
+   "240": {
+    "status": "confirmed",
+    "original": "Fig. 84. Hälfte des Rückenteiles",
+    "box": [
+     8162,
+     3873,
+     8674,
+     3920
+    ]
+   },
+   "277": {
+    "status": "amended",
+    "original": "Jeder Normalschnitt für Abonnenten kostet für Damen⸗ u. Herrenwäsche: 20 Pf. und 10 Pf. Forto",
+    "box": [
+     7288,
+     5118,
+     8963,
+     5175
+    ],
+    "reading": "Jeder Normalschnitt für Abonnenten kostet für Damen- u. Herrenwäsche: 20 Pf. und 10 Pf. Porto"
+   },
+   "284": {
+    "status": "amended",
+    "original": "Zu adreisieren ist weder an Buchhandlungen noch Geschäfte, sondern 8*- nur *",
+    "box": [
+     7588,
+     5385,
+     8665,
+     5415
+    ],
+    "reading": "Zu adressieren ist weder an Buchhandlungen noch Geschäfte, sondern nur"
+   }
+  }
+ },
+ "page20": {
+  "source_sha256": "23143d7a8f971a0180c2e29e90efaa9a3c38b368615a22f4224ad033bd9eafe4",
+  "lines": {
+   "0": {
+    "status": "confirmed",
+    "original": "Zuschneidebogen Nr. 2, Februar 1913 zu „Zllustr. Wäsche⸗Zeitung“.",
+    "box": [
+     194,
+     135,
+     1995,
+     192
+    ]
+   },
+   "36": {
+    "status": "confirmed",
+    "original": "Nr. 48.",
+    "box": [
+     1122,
+     836,
+     1271,
+     877
+    ]
+   },
+   "39": {
+    "status": "amended",
+    "original": "Stofstreifen Fig. 154.",
+    "box": [
+     925,
+     866,
+     1262,
+     935
+    ],
+    "reading": "Stoffstreifen Fig. 154."
+   },
+   "48": {
+    "status": "amended",
+    "original": "Fig. 102. Vord. Jackenteil (m. Umschl. verk.) S00Fig 156 Vordereil (verkürzt).",
+    "box": [
+     197,
+     1014,
+     1609,
+     1057
+    ],
+    "reading": "Fig. 102. Vord. Jackenteil (m. Umschl. verk.) | Fig. 156 Vorderteil (verkürzt)."
+   },
+   "70": {
+    "status": "amended",
+    "original": "Fig. 105. Hälfte des vorderen Taillenteiles »0000000",
+    "box": [
+     199,
+     1706,
+     1117,
+     1748
+    ],
+    "reading": "Fig. 105. Hälfte des vorderen Taillenteiles"
+   },
+   "104": {
+    "status": "amended",
+    "original": "+= , 02 Fig. 163. Vord. u. hint. Beinkleidteit werk) = =",
+    "box": [
+     911,
+     1819,
+     1886,
+     1864
+    ],
+    "reading": "Fig. 165. Vord. u. hint. Beinkleidteil (verk.)"
+   },
+   "114": {
+    "status": "amended",
+    "original": "Fig. 171. Vord. u H. d hint. Mantelteiles prk.) = 2 2:=",
+    "box": [
+     1122,
+     2177,
+     1992,
+     2221
+    ],
+    "reading": "Fig. 171. Vord. u. H. d. hint. Mantelteiles (vrk.)"
+   },
+   "154": {
+    "status": "amended",
+    "original": "Fig. 131. H. d. vord. u. hint Rumpfteiles(verk.) £ = = 4 =",
+    "box": [
+     195,
+     3554,
+     1082,
+     3601
+    ],
+    "reading": "Fig. 131. H. d. vord. u. hint. Rumpfteiles (verk.)"
+   },
+   "161": {
+    "status": "amended",
+    "original": "N.r. 39. Beinkleid für Damen. (Abb. 8.) 150 cm",
+    "box": [
+     199,
+     3726,
+     1068,
+     3775
+    ],
+    "reading": "Nr. 39. Beinkleid für Damen. (Abb. 8.) 150 cm"
+   },
+   "198": {
+    "status": "confirmed",
+    "original": "Nr. 68. Unterrock für Mädchen von 14—16.",
+    "box": [
+     1122,
+     3950,
+     1992,
+     3994
+    ]
+   },
+   "214": {
+    "status": "amended",
+    "original": "Nr. 41. Wickelrock. (Abb. 20 Ausst.) 85 cm Stoff, 90 embr.",
+    "box": [
+     202,
+     4137,
+     1075,
+     4185
+    ],
+    "reading": "Nr. 41. Wickelrock. (Abb. 20 Ausst.) 85 cm Stoff, 90 cm br."
+   }
+  }
+ },
+ "page21": {
+  "source_sha256": "3fba8b51dabbf5e173fbdb8149d8ffb4df1b461383c623e6a7eacbfeb1bb0e69",
+  "lines": {
+   "256": {
+    "status": "symbol",
+    "original": "erklärung: * Duukelblau, 8 Grangrün, X Dunkelreseda, 6 Hellreseda, 8 Olive, “ Graublau, E Schwarz, X Hellblaugrün,",
+    "box": [
+     248,
+     1582,
+     1747,
+     1618
+    ],
+    "reading": "erklärung: ◇ Dunkelblau, ◇ Graugrün, ◇ Dunkelreseda, ◇ Hellreseda, ◇ Olive, ◇ Graublau, ◇ Schwarz, ◇ Hellblaugrün,"
+   },
+   "257": {
+    "status": "symbol",
+    "original": "E Hellgrau, 8 Weißgrau, 1 Hellgrün, 8 Mittelgrün, * Dunkelgrün, 6 Orange.",
+    "box": [
+     506,
+     1609,
+     1479,
+     1642
+    ],
+    "reading": "◇ Hellgrau, ◇ Weißgrau, ◇ Hellgrün, ◇ Mittelgrün, ◇ Dunkelgrün, ◇ Orange."
+   },
+   "297": {
+    "status": "uncertain",
+    "original": "Monogramm J X mit Vignette.",
+    "box": [
+     1313,
+     1904,
+     1743,
+     1940
+    ]
+   },
+   "381": {
+    "status": "symbol",
+    "original": "m Dunkel⸗, 8 Mittel⸗,",
+    "box": [
+     2255,
+     1943,
+     2509,
+     1977
+    ],
+    "reading": "◇ Dunkel-, ◇ Mittel-,"
+   },
+   "382": {
+    "status": "symbol",
+    "original": "& Hellbraun, D Weiß.",
+    "box": [
+     2253,
+     1972,
+     2509,
+     2003
+    ],
+    "reading": "◇ Hellbraun, ◇ Weiß."
+   },
+   "470": {
+    "status": "symbol",
+    "original": "X Dunkelgrün, 6 Mittelgrün, 8 Hellgrün, 8 Weiß, 1 Hell⸗",
+    "box": [
+     1781,
+     3057,
+     2498,
+     3091
+    ],
+    "reading": "◇ Dunkelgrün, ◇ Mittelgrün, ◇ Hellgrün, ◇ Weiß, ◇ Hell⸗"
+   },
+   "473": {
+    "status": "symbol",
+    "original": "9 Rosa, 8 Blau, E Gelb.",
+    "box": [
+     1798,
+     3109,
+     2123,
+     3136
+    ],
+    "reading": "◇ Rosa, ◇ Blau, ◇ Gelb."
+   },
+   "480": {
+    "status": "symbol",
+    "original": "Farbenerkl. 7 Dunkelgrau,",
+    "box": [
+     2185,
+     3451,
+     2497,
+     3478
+    ],
+    "reading": "Farbenerkl.: ◇ Dunkelgrau,"
+   },
+   "482": {
+    "status": "symbol",
+    "original": "2e2 Goldgelb.",
+    "box": [
+     2252,
+     3501,
+     2413,
+     3530
+    ],
+    "reading": "◇ Goldgelb."
+   }
+  }
+ },
+ "page23": {
+  "source_sha256": "d74d9411f1d43b4e0e5a44e175dd80eca1c9bce7e292c9b956e38d9f58b2714b",
+  "lines": {
+   "1": {
+    "status": "confirmed",
+    "original": "Nr. 1, 1a und 1b. Mustervorlage für einen Sitzpuff oder eine Teekannenhülle.",
+    "box": [
+     285,
+     273,
+     1605,
+     313
+    ]
+   },
+   "6": {
+    "status": "confirmed",
+    "original": "Nr. 1a und 1b) anzubringen. Der dunkelgoldfarben im Stielstich zu umrandende und mit goldenen",
+    "box": [
+     286,
+     438,
+     1601,
+     478
+    ]
+   },
+   "20": {
+    "status": "amended",
+    "original": "Nr. 25 nach oben und nach links von den punkierten Linien aus entgegengesetzt zu",
+    "box": [
+     285,
+     832,
+     1438,
+     874
+    ],
+    "reading": "Nr. 2b nach oben und nach links von den punktierten Linien aus entgegengesetzt zu"
+   },
+   "93": {
+    "status": "amended",
+    "original": "St. 7, 8. u1. 9. P.: Drh., 7. P.: 2 mal drh., 6. P.: 3 mal drh.,",
+    "box": [
+     257,
+     3413,
+     1090,
+     3455
+    ],
+    "reading": "St. 7, 8. u. 9. P.: Drh., 7. P.: 2 mal drh., 6. P.: 3 mal drh.,"
+   },
+   "131": {
+    "status": "uncertain",
+    "original": "P.: Drh 1 und",
+    "box": [
+     2312,
+     2656,
+     2594,
+     2693
+    ]
+   }
+  }
+ }
+}
