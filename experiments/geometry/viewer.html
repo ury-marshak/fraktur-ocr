@@ -8,10 +8,24 @@
 const pages=/*PAGES*/, $=id=>document.getElementById(id), c=document.querySelector('canvas'),ctx=c.getContext('2d'),nav=document.querySelector('nav');
 const [base,layer,view,paint,pick]=['base','layer','view','paint','pick'].map($);
 const quality=!!Object.values(pages)[0].counts;
+const revised=!!Object.values(pages)[0].revised;
+const compareModes={previous:'Previous prose',added:'New for translation',digits:'Check numbers',units:'Text units'};
 if(quality){
- document.title=document.querySelector('strong').textContent='Phase L · Text review';
- for(const [key,label] of Object.entries({status:'Eligibility',search:'Search candidates',prose:'Prose candidates',replace:'Removal candidates',reject:'Held from search'}))layer.add(new Option(label,key));
- layer.value='status';
+ document.title=document.querySelector('strong').textContent=revised?'L3 · Text units':'Phase L · Text review';
+ const modes={status:'Eligibility',search:'Search candidates',prose:revised?'Translation input':'Prose candidates',replace:'Removal candidates',reject:revised?'Held from translation':'Held from search'};
+ if(revised)Object.assign(modes,compareModes);
+ for(const [key,label] of Object.entries(modes))layer.add(new Option(label,key));
+ layer.value=revised?'prose':'status';
+}
+function unitColor(f){return `hsl(${parseInt(f.unit.split('.')[1])*137.508} 83% 42%)`}
+function visible(l){
+ const f=l.flags;
+ switch(layer.value){
+ case 'units':case 'status':return true;
+ case 'digits':return f.numeric&&f.prose;
+ case 'reject':return revised?!f.prose:!f.search;
+ default:return f[layer.value];
+ }
 }
 function tier(l){return l.flags.replace?'replace':l.flags.prose?'prose':l.flags.search?'search':'reject'}
 const colors={replace:'#009780',prose:'#3164ed',search:'#ec9415',reject:'#c6235b'};
@@ -27,8 +41,8 @@ function drawQuality(){
    ctx.fillStyle=paint.value==='cut'?'#fffdf7':colors.replace;ctx.globalAlpha=paint.value==='cut'?1:.5;
    if(paint.value==='edge'){ctx.strokeStyle=colors.replace;ctx.lineWidth=2/scale;ctx.stroke(shape)}else ctx.fill(shape,'evenodd');ctx.restore();continue
   }
-  for(const l of r.lines){const k=tier(l);if(layer.value!=='status'&&!(layer.value==='reject'?k==='reject':l.flags[layer.value]))continue;
-   const [a,b,u,v]=l.box;ctx.fillStyle=colors[k];ctx.globalAlpha=.44;ctx.fillRect(a,b,u-a,v-b);ctx.globalAlpha=1}
+  for(const l of r.lines){const k=tier(l);if(!visible(l))continue;
+   const [a,b,u,v]=l.box;ctx.fillStyle=layer.value==='units'?unitColor(l.flags):layer.value==='digits'?'#e05219':colors[k];ctx.globalAlpha=.44;ctx.fillRect(a,b,u-a,v-b);ctx.globalAlpha=1}
  }
 }
 let name,p,img,mask,scale,x,y,peek=false,down,active=[];
@@ -48,19 +62,36 @@ $('metrics').textContent=raw?`Before merging · ${p.views[view.value].candidates
 $('hint').textContent=(r?`R${r.id} ← ${r.view?'strip '+r.view:'full page'}, label ${r.local}. `:'')+(raw?'View masks are not filtered by region.':paint.value==='cut'?'Flat fill only. Look for lost artwork or remaining ink.':'K3 includes the entire source block; K4 uses only retained line evidence.');
 $('reading').textContent=r?r.lines.map(l=>l.text).join('\n'):'';if(quality){
  const ls=active.flatMap(a=>a.lines);
- $('note').textContent=`${ls.filter(l=>l.flags.search).length} search · ${ls.filter(l=>l.flags.prose).length} prose · ${ls.filter(l=>l.flags.replace).length} removal candidates / ${ls.length} lines`;
- if(layer.value in colors || layer.value==='status'){
-  $('metrics').replaceChildren();for(const [key,label] of Object.entries({replace:'Removal candidate',prose:'Prose, no removal',search:'Search only',reject:'Hold for review'})){
+ $('note').textContent=`${ls.filter(l=>l.flags.search).length} search · ${ls.filter(l=>l.flags.prose).length} ${revised?'translation lines':'prose'} · ${ls.filter(l=>l.flags.replace).length} removal candidates / ${ls.length} lines`;
+ if(layer.value in colors || layer.value==='status' || layer.value in compareModes){
+  $('metrics').replaceChildren();for(const [key,label] of Object.entries({replace:'Removal candidate',prose:revised?'Translate, retain ink':'Prose, no removal',search:'Search only',reject:'Hold for review'})){
    const item=document.createElement('div');item.style.color=colors[key];item.textContent='● '+label;$('metrics').append(item)}
   $('hint').textContent='Experimental, not verified. Removal preview clips K4 to eligible line boxes. Compare with K4 → Simulate removal for the unfiltered result.';
  }
- if(r){$('reading').replaceChildren();for(const l of ls){const entry=document.createElement('div');entry.style.color=colors[tier(l)];entry.textContent=l.text||'∅';const info=document.createElement('small');info.textContent=`#${l.id} · ${l.flags.semantic} · agreement ${Math.round(100*l.flags.similarity)}%${l.flags.numeric?' · check digits':''}`;$('reading').append(info,entry)}}
+ if(revised && (layer.value in compareModes || layer.value in colors || layer.value==='status')){
+  const n=ls.filter(visible).length;
+  if(layer.value==='units'||layer.value==='digits')$('metrics').replaceChildren();
+  $('hint').textContent=`${n} shown · ${ls.filter(l=>l.flags.added).length} newly included · ${ls.filter(l=>l.flags.numeric&&l.flags.prose).length} to check for digits. ` +
+   (layer.value==='units'?'Each color tracks a text flow. Select a region to read its units.':
+    'Translation can include disputed readings. Removal is a separate, stricter preview.');
+ }
+ if(r){
+  $('reading').replaceChildren();let current;
+  for(const l of ls){
+   const f=l.flags;
+   if(revised&&current!==f.unit){current=f.unit;const head=document.createElement('h4');head.style.color=unitColor(f);head.textContent=`${current} · ${ls.filter(a=>a.flags.unit===current).length} lines`;$('reading').append(head)}
+   const entry=document.createElement('div');entry.style.color=colors[tier(l)];entry.textContent=l.text||'∅';
+   const info=document.createElement('small');info.textContent=`#${l.id} · ${f.semantic} · agreement ${Math.round(100*f.similarity)}%${f.numeric?' · check digits':''}${f.added?' · NEW':''}`;
+   $('reading').append(info,entry);
+   if(f.alternative){const alt=document.createElement('small');alt.textContent='German Print: '+f.alternative;$('reading').append(alt)}
+  }
+ }
 }
 draw()}
 function frame([l,t,r,b]){scale=.96*Math.min(c.clientWidth/(r-l),c.clientHeight/(b-t));x=(c.clientWidth-scale*(l+r))/2;y=(c.clientHeight-scale*(t+b))/2;draw()}
 function fit(){frame([0,0,p.width,p.height])}
 function zoom(f,a=c.clientWidth/2,b=c.clientHeight/2){if(scale*f<.015||scale*f>10)return;x=a+(x-a)*f;y=b+(y-b)*f;scale*=f;draw()}
-function draw(){const d=devicePixelRatio||1;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,c.clientWidth,c.clientHeight);ctx.translate(x,y);ctx.scale(scale,scale);$('zoom').textContent=Math.round(scale*100)+'%';if(img?.naturalWidth)ctx.drawImage(img,0,0,p.width,p.height);if(peek)return;if(quality&&(layer.value in colors||layer.value==='status')){drawQuality();return}
+function draw(){const d=devicePixelRatio||1;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,c.clientWidth,c.clientHeight);ctx.translate(x,y);ctx.scale(scale,scale);$('zoom').textContent=Math.round(scale*100)+'%';if(img?.naturalWidth)ctx.drawImage(img,0,0,p.width,p.height);if(peek)return;if(quality&&(layer.value in colors||layer.value==='status'||layer.value in compareModes)){drawQuality();return}
 if(mask?.naturalWidth){const v=p.views[view.value];ctx.globalAlpha=.64;ctx.drawImage(mask,v.left,0,v.right-v.left,p.height);ctx.globalAlpha=1;return}
 const k=Number(layer.value);if(!Number.isInteger(k))return;ctx.lineWidth=1.3/scale;
 for(const r of active){const path=new Path2D();for(const ring of r.paths[k]){for(let i=0;i<ring.length;i++)i?path.lineTo(...ring[i]):path.moveTo(...ring[i]);path.closePath()}
