@@ -49,7 +49,7 @@ Each page has a UTF-8 `alto.xml` in the [Library of Congress ALTO 4.4 format](ht
 
 Both CLIs select raw Eynollah for `text` and ALTO by default. `--text-source german_print` changes the exported reading without discarding either model. ALTO replaces XML-invalid characters with U+FFFD. Both outputs include the absolute input path; redact it before publication if necessary.
 
-For an unrotated PDF with a zero-origin page of W × H points and a rendered raster w × h pixels, a JSON box [l,t,r,b] corresponds to the PDF rectangle [l·W/w, (h−b)·H/h, r·W/w, (h−t)·H/h]. Use the actual rendered dimensions rather than nominal DPI because of rounding. For rotated pages or nonzero crop origins, use the inverse renderer transform. This is a line rectangle, not a typographic baseline. No PDF is rewritten. Exact word highlighting requires word alignment beyond these line detections.
+For an unrotated PDF with a zero-origin page of W × H points and a rendered raster w × h pixels, a JSON box [l,t,r,b] corresponds to the PDF rectangle [l·W/w, (h−b)·H/h, r·W/w, (h−t)·H/h]. Use the actual rendered dimensions rather than nominal DPI because of rounding. For rotated pages or nonzero crop origins, use the inverse renderer transform. This is a line rectangle, not a typographic baseline. The batch command never rewrites a PDF. For JPEG issues see the separate [provisional PDF writer](README.md#provisional-searchable-pdf-from-an-issue-of-jpegs). Exact word highlighting requires word alignment beyond these line detections.
 
 ### Default models and alternatives
 

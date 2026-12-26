@@ -32,6 +32,21 @@ The batch command uses automatic segmentation, processes each page independently
 
 Both CLIs export [versioned JSON](schemas/page-v1.schema.json) with both readings and [ALTO 4.4](https://www.loc.gov/standards/alto/) with one selected transcription per line. The export uses Eynollah by default; pass `--text-source german_print` for German Print instead. This selects a display reading, not a correction. Geometry is at line level, not word level.
 
+## Provisional searchable PDF from an issue of JPEGs
+
+Install the optional PDF writer in the project environment, then pass the same ordered JPEGs to both stages:
+
+```bash
+source kraken-env.sh
+uv pip install reportlab==4.4.4
+scans=(/path/to/issue/page*.jpg)
+python3 -m fraktur_ocr.batch "${scans[@]}" -o tmp/issue/ocr
+python3 issue_pdf.py --batch tmp/issue/ocr -o tmp/issue/searchable.pdf "${scans[@]}"
+python3 issue_pdf.py --batch tmp/issue/ocr --diagnostic -o tmp/issue/diagnostic.pdf "${scans[@]}"
+```
+
+The last two commands read ALTO without running OCR. They embed the original JPEG streams and fit one text run per line. Supply images in reading order (use zero-padded filenames for shell globs). The writer checks source and XML hashes and raster dimensions. Page size uses a common 300 DPI unless overridden with `--dpi`. Use `--font /path/to/font.ttf` for a different embeddable Unicode font. Search text folds ſ to s and ⸗ to -; `--literal` retains the original ALTO spelling. The diagnostic shows the same text in translucent red. Search and selection geometry are approximate, especially in complex layouts.
+
 ## Project layout
 
 | Path | Purpose |
