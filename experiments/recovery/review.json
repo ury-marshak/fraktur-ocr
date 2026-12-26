@@ -1,0 +1,229 @@
+{
+ "13": {
+  "sha256": "5638223ab343a1fb291fa598a52fb6da8037d6507bfcdcf726c55b6435ade27d",
+  "lines": {
+   "160": {
+    "box": [
+     88,
+     2636,
+     976,
+     2684
+    ],
+    "raw": {
+     "german_print": "ſert zur Herſtellung des Schlafrockes, für den Fig. 156 150 die nach gpn",
+     "eynollah": "dient zur Herſtellung des Schlafrockes, für den Fig. 156–159 die nach geb⸗"
+    },
+    "text": "dient zur Herstellung des Schlafrockes, für den Fig. 156–159 die nach"
+   },
+   "164": {
+    "box": [
+     88,
+     2689,
+     1100,
+     2726
+    ],
+    "raw": {
+     "german_print": "vorlagen bieten. Dem Halsausſchnitt iſt der Kragen anzuſetzen. Die a In as",
+     "eynollah": "vorlagen bieten. Dem Halsausſchnitt iſt der Kragen anzuſetzen. Die ob ES m"
+    },
+    "text": "vorlagen bieten. Dem Halsausschnitt ist der Kragen anzusetzen. Die"
+   },
+   "196": {
+    "box": [
+     88,
+     2864,
+     1251,
+     2916
+    ],
+    "raw": {
+     "german_print": "di⸗ Blätter, Muſchen und Ranken derſelben ſind mit waſchechtem Stic.  6 am.",
+     "eynollah": "die Blätter, Muſchen und Ranken derſelben ſind mit waſchechtem Stick⸗ vocken öbugen."
+    },
+    "text": "die Blätter, Muschen und Ranken derselben sind mit waschechtem Stick-"
+   }
+  },
+  "audit": {
+   "160": "recover",
+   "164": "recover",
+   "196": "recover"
+  },
+  "edits": [
+   {
+    "before": [
+     158,
+     161,
+     166
+    ],
+    "lines": [
+     158,
+     159,
+     160,
+     161,
+     164,
+     166
+    ],
+    "text": "Nr. 37. Schlafrock für Knaben von 4–6 Jahren. Braunes imitiertes Lammfell dient zur Herstellung des Schlafrockes, für den Fig. 156–159 die nach Maßangabe der Schnittübersicht Fig. 160 zu vervollständigenden Schnittvorlagen bieten. Dem Halsausschnitt ist der Kragen anzusetzen. Die mit 6 cm breiten Ueberschlag-Manschetten versehenen Aermel werden,",
+    "original": [
+     "Nr. 37. Schlafrock für Knaben von 4–6 Jahren. Braunes imitiertes Lammfell",
+     "Maßangabe der Schnittübersicht Fig. 160 zu vervollständigenden Schnitt)",
+     "mit 6 cm breiten Ueberschlag-Manschetten versehenen Aermel werden,"
+    ]
+   },
+   {
+    "before": [
+     191,
+     197
+    ],
+    "lines": [
+     191,
+     196,
+     197,
+     198,
+     199,
+     200,
+     201,
+     202,
+     203,
+     204,
+     205,
+     206,
+     207,
+     208,
+     209
+    ],
+    "text": "breiten, hellroten Kattunblende begrenzt. Die obere Entenbordüre, sowie die Blätter, Muschen und Ranken derselben sind mit waschechtem Stickgarn im Kettenstich nachgebildet. Unter der Vordüre ist die Aufschrift: „Sorgfalt im Geringen. gibt ein aut Gelingen“, mit roten. Kettenstichkonturen und weißer Plattstichfüllung, die nach außen noch mit einer weißen Kettenstichlinie begrenzt ist, angebracht. Der Wandschoner ist fertia für 2,75 M., gezeichn. für 1,75 M. von M. Kühn, Berlin, Potsdamerstraße 39, Garteh. part., zu beziehen.",
+    "original": [
+     "breiten, hellroten Kattunblende begrenzt. Die obere Entenbordüre, sowie",
+     "garn im Kettenstich nachgebildet. Unter der Vordüre ist die Aufschrift: „Sorgfalt im Geringen. gibt ein aut Gelingen“, mit roten. Kettenstichkonturen und weißer Plattstichfüllung, die nach außen noch mit einer weißen Kettenstichlinie begrenzt ist, angebracht. Der Wandschoner ist fertia für 2,75 M., gezeichn. für 1,75 M. von M. Kühn, Berlin, Potsdamerstraße 39, Garteh. part., zu beziehen."
+    ]
+   }
+  ]
+ },
+ "17": {
+  "sha256": "d16ccee2ab04797e0ca5e0d4db9b17c6d67d17ee7760a6a93127ae84cd938efd",
+  "lines": {
+   "164": {
+    "box": [
+     1516,
+     2480,
+     1742,
+     2514
+    ],
+    "raw": {
+     "german_print": "Mme. H. L.. ",
+     "eynollah": "Mme. H. L .. -"
+    },
+    "text": "Mme. H. L …,"
+   }
+  },
+  "audit": {
+   "164": "recover"
+  },
+  "edits": [
+   {
+    "before": [
+     165
+    ],
+    "lines": [
+     164,
+     165
+    ],
+    "text": "Mme. H. L …, rue Gondart, Marseille.“",
+    "original": [
+     "rue Gondart, Marseille.“"
+    ]
+   }
+  ]
+ },
+ "19": {
+  "sha256": "792834e872057f423e1e06aba290dfe513635e6eda4a698236fbd08f9c151e83",
+  "lines": {},
+  "audit": {
+   "12": "grid",
+   "56": "drawing label, keep separate from existing Fig. 46 legend",
+   "247": "duplicate of row 230"
+  },
+  "edits": []
+ },
+ "20": {
+  "sha256": "23143d7a8f971a0180c2e29e90efaa9a3c38b368615a22f4224ad033bd9eafe4",
+  "lines": {
+   "66": {
+    "box": [
+     1829,
+     943,
+     1990,
+     986
+    ],
+    "raw": {
+     "german_print": "⁵ Jahren.",
+     "eynollah": " Jahren."
+    },
+    "text": "–6 Jahren."
+   },
+   "228": {
+    "box": [
+     913,
+     4485,
+     1268,
+     4530
+    ],
+    "raw": {
+     "german_print": " 44 Fig. 191.",
+     "eynollah": "++++Fig. 194."
+    },
+    "text": "Fig. 194."
+   }
+  },
+  "audit": {
+   "66": "recover",
+   "228": "recover",
+   "242": "duplicate of row 243"
+  },
+  "edits": [
+   {
+    "before": [
+     44
+    ],
+    "lines": [
+     44,
+     66
+    ],
+    "text": "Nr. 49. Schlafrock für Knaben von 4–6 Jahren.",
+    "original": [
+     "Nr. 49. Schlafrock für Knaben von 4."
+    ]
+   },
+   {
+    "before": [
+     236
+    ],
+    "lines": [
+     236,
+     237,
+     228,
+     238,
+     239
+    ],
+    "text": "Nr. 69. Unterrock für Mädchen von 14–16 Jahren. (Abb 20 Beil.) 200 cm Stoff, 120 cm breit. Fig. 194. Schnittübersicht der Rockbahnen: a) Hälfte der Vorderbahn; b) Seitenbahn; c) H. d. Hinterbahn.",
+    "original": [
+     "Nr. 69. Unterrock für Mädchen von 14–16 Jahren. (Abb 20 Beil.) 200 cm Stoff, 120 cm breit. Schnittübersicht der Rockbahnen: a) Hälfte der Vorderbahn; b) Seitenbahn; c) H. d. Hinterbahn."
+    ]
+   }
+  ]
+ },
+ "21": {
+  "sha256": "3fba8b51dabbf5e173fbdb8149d8ffb4df1b461383c623e6a7eacbfeb1bb0e69",
+  "lines": {},
+  "audit": {
+   "368": "grid"
+  },
+  "edits": [],
+  "masthead": [
+   522,
+   286,
+   2144,
+   442
+  ]
+ }
+}
