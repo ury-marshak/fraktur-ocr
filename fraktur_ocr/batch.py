@@ -13,6 +13,7 @@ from uuid import uuid4
 
 from PIL import Image
 
+from fraktur_ocr import bonn
 from fraktur_ocr.sources import discover
 
 
@@ -33,7 +34,10 @@ def signature(value):
 def configuration(args):
     package = Path(__file__).parent
     code = {str(p.relative_to(package)): digest(p) for p in package.rglob('*.py')}
-    return dict(version=1, code_sha256=signature(code), models={f: digest(Path(f)) for f in WEIGHTS},
+    models = {f: digest(Path(f)) for f in WEIGHTS}
+    if args.bonn is not None:
+        models.update({str(path): digest(path) for path in bonn.paths(args.bonn).values()})
+    return dict(version=1, code_sha256=signature(code), models=models,
                 libraries={k: version(k) for k in ('mlx', 'Pillow', 'pypdfium2', 'opencv-python', 'kraken')},
                 segmentation=args.segmentation, pdf_dpi=args.dpi, text_source=args.text_source,
                 review=not args.no_review, threads=args.ctc_threads)
@@ -159,6 +163,7 @@ def main(argv=None):
     parser.add_argument('--ctc-threads', type=int, default=8)
     parser.add_argument('--no-review', action='store_true', help='omit embedded-crop HTML to reduce disk space')
     parser.add_argument('--force', action='store_true', help='ignore successful page receipts')
+    bonn.option(parser)
     args = parser.parse_args(argv)
     if not 1 <= args.ctc_threads <= 64 or not 1 <= args.dpi <= 1200:
         parser.error('Use 1–64 CTC threads and 1–1200 DPI')
@@ -167,7 +172,7 @@ def main(argv=None):
 
     def engine(**kwargs):
         from fraktur_ocr.pipeline import Engine
-        return Engine(**kwargs)
+        return Engine(bonn_dir=args.bonn, **kwargs)
 
     def export(*args, **kwargs):
         from fraktur_ocr.pipeline import write_page

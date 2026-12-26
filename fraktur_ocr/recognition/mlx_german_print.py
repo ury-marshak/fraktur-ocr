@@ -33,8 +33,8 @@ def _direction(x, lengths, weights, backwards):
     return mx.stack(states, axis=1)
 
 
-def vocabulary(codec, classes):
-    if classes not in (250, 284) or len(codec) != classes-1 or any(len(v) != 1 for v in codec.values()):
+def vocabulary(codec, classes, allowed=(250, 284)):
+    if classes not in allowed or len(codec) != classes-1 or any(len(v) != 1 for v in codec.values()):
         raise ValueError('Expected one codec entry per nonblank output')
     chars = {v[0]: char for char, v in codec.items()}
     if set(chars) != set(range(1, classes)):
@@ -71,11 +71,17 @@ def greedy_ctc(logits, sizes, chars, mark=None):
 
 
 class GermanPrint:
+    format = 'german-print-mlx-v1'
+
+    @staticmethod
+    def _vocabulary(codec, classes):
+        return vocabulary(codec, classes)
+
     def __init__(self, net, precision='float32'):
         if net.input != (1, 1, 120, 0):
             raise ValueError('Expected a 120-pixel grayscale input')
         self.dtype = {'float32': mx.float32, 'float16': mx.float16}[precision]
-        self.chars = vocabulary(net.codec.c2l, net.nn.O_18.lin.out_features)
+        self.chars = self._vocabulary(net.codec.c2l, net.nn.O_18.lin.out_features)
         params = net.nn.state_dict()
 
         def param(key):
@@ -105,17 +111,21 @@ class GermanPrint:
 
     def save(self, path, metadata):
         mx.save_safetensors(str(path), self.tensors(),
-                            metadata={**metadata, 'format': 'german-print-mlx-v1'})
+                            metadata={**metadata, 'format': self.format})
 
     @classmethod
     def load(cls, path):
-        from mlx.utils import tree_unflatten
         tensors, metadata = mx.load(str(path), return_metadata=True)
-        if metadata.get('format') != 'german-print-mlx-v1':
+        return cls._restore(path, tensors, metadata)
+
+    @classmethod
+    def _restore(cls, path, tensors, metadata):
+        from mlx.utils import tree_unflatten
+        if metadata.get('format') != cls.format:
             raise ValueError(f'Unexpected weight format in {path}')
         weights = tree_unflatten(list(tensors.items()))
         obj = cls.__new__(cls)
-        obj.chars = vocabulary(json.loads(metadata['codec']), weights['output'][1].shape[0])
+        obj.chars = cls._vocabulary(json.loads(metadata['codec']), weights['output'][1].shape[0])
         obj.convs = weights['convs']
         obj.lstms = weights['lstms']
         obj.output = weights['output']

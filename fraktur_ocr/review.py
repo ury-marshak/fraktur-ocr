@@ -79,6 +79,9 @@ def report(name, rows, lines):
             out.append(f'<div><b>{label}:</b> {highlighted(row, key)}</div>')
             if signal := row.get('ctc', {}).get(key):
                 out.append(beam_details(signal))
+        for date, reading in row.get('bonn', {}).items():
+            out.append(f'<div><b>Bonn {escape(date)} (levels, review only):</b> {escape(reading["raw"])}</div>')
+            out.append(beam_details(reading['ctc']))
         out.append('<details><summary>Raw readings</summary>')
         for text in row['raw'].values():
             out.append(f'<div>{escape(text)}</div>')

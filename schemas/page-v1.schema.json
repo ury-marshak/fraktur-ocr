@@ -17,9 +17,27 @@
     "source_sha256": {"$ref": "#/$defs/sha256"},
     "config_id": {"$ref": "#/$defs/sha256"},
     "pdf_render_dpi": {"type": ["integer", "null"], "minimum": 1},
+    "bonn": {
+      "type": "object", "required": ["selection", "input", "backend", "decoder", "beam_width", "models"],
+      "properties": {
+        "selection": {"const": "normalized-conflict"}, "input": {"const": "raw-line-levels-1-85-v1"},
+        "backend": {"const": "mlx-fp32"}, "decoder": {"const": "rust"}, "beam_width": {"const": 10},
+        "models": {"$ref": "#/$defs/bonnPair", "additionalProperties": {
+          "type": "object", "required": ["source_sha256", "weights_sha256"],
+          "properties": {"source_sha256": {"$ref": "#/$defs/sha256"}, "weights_sha256": {"$ref": "#/$defs/sha256"}}
+        }}
+      }
+    },
     "seconds": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}}
   },
+  "if": {"required": ["bonn"]},
+  "then": {"properties": {"lines": {"items": {
+    "if": {"properties": {"conflict": {"const": true}}},
+    "then": {"required": ["bonn"]}, "else": {"not": {"required": ["bonn"]}}
+  }}}},
+  "else": {"properties": {"lines": {"items": {"not": {"required": ["bonn"]}}}}},
   "$defs": {
+    "bonnPair": {"type": "object", "required": ["2024-09-24", "2025-05-14"]},
     "index": {"type": "integer", "minimum": 0},
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "pair": {"type": "object", "required": ["german_print", "eynollah"]},
@@ -52,6 +70,11 @@
         "edits": {"type": "array", "items": {
           "$ref": "#/$defs/pair",
           "additionalProperties": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/index"}}
+        }},
+        "bonn": {"$ref": "#/$defs/bonnPair", "additionalProperties": {
+          "type": "object", "required": ["raw", "normalized", "ctc"],
+          "properties": {"raw": {"type": "string"}, "normalized": {"type": "string"},
+                         "ctc": {"$ref": "#/$defs/signal", "type": "object"}}
         }},
         "ctc": {"$ref": "#/$defs/pair", "additionalProperties": {"$ref": "#/$defs/signal"}}
       }

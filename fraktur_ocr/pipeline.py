@@ -12,6 +12,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from fraktur_ocr import bonn
 from fraktur_ocr.layout.regions import regions
 from fraktur_ocr.layout.crops import components, crop
 import mlx.core as mx
@@ -130,11 +131,15 @@ def tensorflow_predictor():
 
 class Engine:
     """Reusable inference state for one run, shared by both CLIs."""
-    def __init__(self, layout='mlx-fused', eynollah_backend='mlx-fp32', threads=8):
+    def __init__(self, layout='mlx-fused', eynollah_backend='mlx-fp32', threads=8, *, bonn_dir=None):
         self.layout_backend = layout
         self.eynollah_backend = eynollah_backend
         self.layout = load_layout(layout)
         self.gp = gp_model.load(threads)
+        self.bonn = None
+        if bonn_dir is not None:
+            from fraktur_ocr.recognition.bonn import load
+            self.bonn = load(bonn_dir, threads)
         self.decoder = 'tensorflow' if eynollah_backend == 'tensorflow' else 'rust'
         if self.decoder == 'rust':
             from fraktur_ocr.recognition.mlx_eynollah import Eynollah
@@ -165,6 +170,10 @@ class Engine:
                     layout_backend=self.layout_backend, lines=rows,
                     conflict_ids=[r['id'] for r in rows if r['conflict']],
                     seconds=dict(layout=segmented-start, german_print=first-segmented, eynollah=second-first))
+        if self.bonn is not None:
+            start = perf_counter()
+            bonn.annotate(page, lines, self.bonn)
+            page['seconds']['bonn'] = perf_counter() - start
         return page, lines
 
 
@@ -191,13 +200,14 @@ def main():
     parser.add_argument('--segmentation', choices=['baseline', 'simple', 'quarters'], default='baseline',
                         help='Full page only, add two vertical strips, or prioritize four overlapping pattern strips')
     parser.add_argument('--text-source', choices=['eynollah', 'german_print'], default='eynollah')
+    bonn.option(parser)
     args = parser.parse_args()
     if args.ctc_threads is not None and not 1 <= args.ctc_threads <= 64:
         parser.error('--ctc-threads requires Rust and a count between 1 and 64')
     if len({p.stem.casefold() for p in args.pages}) != len(args.pages):
         parser.error('Page stems must be unique within an output directory')
 
-    engine = Engine(args.layout, args.eynollah, args.ctc_threads or 8)
+    engine = Engine(args.layout, args.eynollah, args.ctc_threads or 8, bonn_dir=args.bonn)
     for source in args.pages:
         page, lines = engine.recognize(source, args.segmentation, args.text_source)
         folder = args.output / source.stem
