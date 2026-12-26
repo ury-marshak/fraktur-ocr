@@ -16,3 +16,9 @@ The role of this pilot is to choose follow-up experiments. Model outputs are not
 - **Do not advance Cuttlefisher as a gate.** At .35 the two models covered 108 and 13 of 1,099 existing centers on six scans. At .10 phase 1 covered 202/248 on sheet 19, but no reliable grouping or order. Review licensing before further use. See `experiments/cuttlefisher/README.md`.
 
 Use unseen consecutive issues for the next audit. Annotate before inference, distinguish visible printed lines from eligibility, measure actual omission recovery and false reinstatements separately. Score same-article links, stops and adjacent order independently. Never let a translation decision authorize hiding ink.
+
+## Orli and final selection
+
+The verified Orli checkpoint on Kraken 7.0.3 / Torch 2.12 BF16-mixed Apple MPS repeatedly generated baselines until the 768 limit on all three scans and a synthetic 20-line control. Matches: 09 8/176, 10 0/167, 20 4/286. None of six cross-unit seams was scorable. A 12-step CPU comparison on 09 (226.63 s vs 2.20 s MPS) showed median 0 px and max 46 px coordinate difference; this does not resolve the failure. Defer this configuration until a known-good upstream reference reproduces a normal result. See `experiments/orli/README.md`.
+
+**Priority:** (1) audit held text with neighboring prose and Folio as support; (2) preserve M order and join related passages into article and pattern parents, testing soft rules on new material; (3) test tiled Heron and Bonn evidence only where needed. Keep Eynollah primary with German Print and optional selective Bonn for review. Defer new default preprocessing, forced voting, hard separator vetoes and wholesale replacement of reading order.
