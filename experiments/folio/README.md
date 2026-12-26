@@ -37,3 +37,7 @@ OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 PYTHONPATH="$D/model" "$D/env/bin/pytho
 ```
 
 Actual pilot used isolated uv Python 3.12.12 with ONNX Runtime 1.22.1 and the other three versions above via read-only `PYTHONPATH=tmp/folio/model:../historical-pages/.venv/lib/python3.12/site-packages` after a shared download lock timeout. Model SHA256 `0a4702e443ba898a58001b1c8fa928ac7e26c4cc0548bca79916a528d2a79d07`. Two runs gave identical count tables. `tmp/folio/pageNN-links.json` indexes B by zero-based array position, A by original row ID. `tmp/folio/audit.jpg`: first ten per category B-only, A-only, split A, joined B for 09/10/19/21; `tmp/folio/wide.jpg`: wide B-only crops (sheet capacity 80). Selected scans only, no precision or recall estimate.
+
+## Trace omissions through admission
+
+`python3 -m experiments.folio.trace_gaps` checks the 71 wide B-only boxes using the same loose overlap but **all** raw detections. `tmp/folio/trace-gaps.json` records 53 with held detections and 18 without. All four prose/name examples above were already in raw OCR: 13 B309→160, B317→164, B352→196; 17 B151→164. Each was flagged weak OCR and uncertain context; two had disputed digits. Review these rather than inserting a duplicate. The 21 B2 masthead has no raw overlap. Importantly, 44 wide boxes on 21 also match held detections: independent agreement alone would reinstate chart noise.
