@@ -39,3 +39,7 @@ Requires local `tmp/corpus60/manifest.tsv` and JPEGs, installed GP/EY models and
 ```
 
 Outputs under `tmp/mixed/`: numbered crop folders, `predictions.json`, `summary.json`, `vote.json`. The initial run cached extra candidates too; the replay command writes only frozen rectangles. Four-line smoke test followed by 125 × 8 readings; verified all 125 A0 arrays pixel-for-pixel against direct scan slices.
+
+### Integrated selective control
+
+With the exported models available, run `python3 -m experiments.mixed.selective` after the main screen. This uses the actual optional conflict path (B0 per-line levels, not page A2). A hypothetical GP override requiring both Bonn readings to agree with GP on the whole normalized string changes 4/20 development disputes (21 edits unchanged) and 0/16 validation disputes (13 unchanged). Digit-only agreement would change just 57.0 on validation, still 21/23 correct. The production feature only records review evidence.
