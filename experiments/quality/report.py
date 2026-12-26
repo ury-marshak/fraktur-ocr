@@ -60,6 +60,7 @@ def build(root, baseline, revised=False):
     print('total', *totals)
     (root/f'{prefix}summary.tsv').write_text('\n'.join(summary)+'\n')
     template = (Path(__file__).parent.parent/'geometry'/'viewer.html').read_text()
+    template = template.replace('/*SCAN_CONTROLS*/', (Path(__file__).parents[1]/'scan_controls.js').read_text())
     payload = json.dumps(pages, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     (root/f'{prefix}quality.html').write_text(template.replace('/*PAGES*/', payload))
 

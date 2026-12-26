@@ -21,6 +21,8 @@ def apply_ledger(plan, ledger, source_hash, decisions):
             if (row['box'], row['text']) != (entry['box'], entry['original']):
                 raise ValueError(f'Stale review: {i}')
             row['status'] = entry['status']
+            if 'note' in entry:
+                row['note'] = entry['note']
             row['text'] = entry.get('reading', row['text'])
         elif i in plan['numbers']:
             row['status'] = 'uncertain'

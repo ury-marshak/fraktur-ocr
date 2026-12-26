@@ -1,0 +1,23 @@
+{
+  "Abb.": "illustration (keep its printed number)",
+  "Fig.": "figure (preserve number and letter suffix)",
+  "Nr.": "No.",
+  "Zuschneidebogen": "cutting pattern sheet",
+  "Schnittübersicht": "cutting diagram",
+  "Normalschnitt": "standard-size pattern",
+  "Nahtzugabe": "seam allowance",
+  "Abnäher": "dart",
+  "Passe": "yoke",
+  "Beinkleid": "drawers in an underwear context; otherwise trousers",
+  "Morgenrock": "dressing gown",
+  "Leibbinde": "abdominal binder",
+  "Nabelband": "umbilical band",
+  "Erstlings-Ausstattung": "baby layette",
+  "Kreuzstichstickerei": "cross-stitch embroidery",
+  "Weißstickerei": "whitework embroidery",
+  "Farbenerklärung": "color key",
+  "Dunkelreseda": "dark reseda green",
+  "Hellreseda": "light reseda green",
+  "Bezugsquellen": "where to buy",
+  "◇": "chart symbol placeholder; keep in position, do not infer a number or color from the placeholder"
+}

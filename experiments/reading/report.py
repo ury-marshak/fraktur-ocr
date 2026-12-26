@@ -5,6 +5,7 @@ import re
 import shutil
 
 from .assemble import answers
+from .context import packets
 from .prepare import OUT, SRC, read, save
 import json
 
@@ -51,21 +52,31 @@ def connect(pages):
     items, figs = defaultdict(set), defaultdict(set)
     for page, data in pages.items():
         for p in data['passages']:
+            if data['sheet']:
+                # Multiple legends can share a passage. Index actual starts of
+                # source lines, not arbitrary prose mentioning a figure.
+                for i in p['lines']:
+                    line = data['rows'][str(i)]
+                    for ref in references(line['text']):
+                        if ref['type'] == 'Fig' and ref['offset'] == 0:
+                            for n in ref['numbers']:
+                                figs[n].add((page,p['id'],i))
             p['address'] = f"{page}.{p['id']}"
             p['references'] = list(references(p['text']))
             for ref in p['references']:
                 for n in ref['numbers']:
                     if ref['type'] == 'item' and p['role'] in ('body','caption','pattern'):
                         items[page,n].add(p['address'])
-                    if ref['type'] == 'Fig' and data['sheet'] and not ref['offset']:
-                        figs[n].add(p['address'])
     for page, data in pages.items():
         for p in data['passages']:
             for ref in p['references']:
                 dest = set()
                 for n in ref['numbers']:
                     if ref['type'] == 'Fig' and not data['sheet']:
-                        dest.update(figs[n])
+                        for scan, pid, line in sorted(figs[n]):
+                            address = f'{scan}.{pid}'
+                            dest.add(address)
+                            ref.setdefault('targets', {}).setdefault(address, []).append(line)
                     if ref['type'] in ('Nr', 'Abb'):
                         dest.update(items[page,n])
                 ref['candidates'] = sorted(dest-{p['address']})
@@ -92,11 +103,15 @@ def build():
             counts['lines'] += len(p['lines'])
         counts.update(r['status'] for r in doc['rows'].values() if 'context_vote' in r)
     connect(pages)
+    with (OUT/'translation-input.jsonl').open('w') as stream:
+        for packet in packets(pages):
+            stream.write(json.dumps(packet,ensure_ascii=False)+'\n')
     for page, data in pages.items():
         save(OUT/page/'reading.json', data)
         (OUT/page/'reading.txt').write_text('\n\n'.join(part['text'] for p in data['passages'] for part in p['paragraphs'])+'\n')
         counts['linked references'] += sum(bool(ref['candidates']) for p in data['passages'] for ref in p['references'])
     template = Path(__file__).with_name('viewer.html').read_text()
+    template = template.replace('/*SCAN_CONTROLS*/', (Path(__file__).parents[1]/'scan_controls.js').read_text())
     payload = json.dumps(pages, ensure_ascii=False, separators=(',', ':')).replace('<','\\u003c')
     (OUT/'index.html').write_text(template.replace('/*DATA*/', payload))
     save(OUT/'summary.json', counts)

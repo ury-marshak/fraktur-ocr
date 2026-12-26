@@ -133,6 +133,7 @@ def build(root, refresh=False):
     if not pages:
         raise ValueError('No traces')
     template = Path(__file__).with_name('viewer.html').read_text()
+    template = template.replace('/*SCAN_CONTROLS*/', (Path(__file__).parents[1]/'scan_controls.js').read_text())
     payload = json.dumps(pages, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     (root/'index.html').write_text(template.replace('/*PAGES*/', payload))
     regions = [r for p in pages.values() for r in p['regions']]
