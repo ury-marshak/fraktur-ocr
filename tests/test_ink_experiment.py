@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from experiments.ink.tones import coverage,guide,threshold
+from experiments.ink.tones import coverage,guide,threshold,early_ink
 from experiments.ink.layout import match
 
 
@@ -18,6 +18,17 @@ class InkTests(unittest.TestCase):
         self.assertTrue(np.all(guide(x,0.)>=x))
         self.assertTrue(np.all(guide(x,1.)<=x))
         np.testing.assert_allclose(threshold(np.full((15,30),200,'B')),170,atol=.01)
+
+    def test_early_ink(self):
+        x=np.full(5,128,'B')
+        m=np.arange(5)/4
+        np.testing.assert_array_equal(early_ink(x,m),[192,119,101,82,64])
+        np.testing.assert_array_equal(early_ink(x,m,True),[192,110,73,37,0])
+        for black in (True,False):
+            ramp=np.arange(256,dtype='B')
+            np.testing.assert_array_equal(early_ink(ramp,.125,black),ramp)
+            for strength in (.25,.5,.75,1):
+                self.assertTrue(np.all(early_ink(ramp,strength,black)<=ramp))
 
     def test_one_to_one(self):
         b=[0,0,100,20]

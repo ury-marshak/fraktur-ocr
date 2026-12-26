@@ -11,7 +11,8 @@ NAMES = {'A0':'Original', 'A1':'Existing OCR', 'A2':'Page levels', 'A3':'Paper n
          'A4':'Global S', 'A5':'Binary 1×', 'A6':'Coverage 2×', 'A7':'Guided 2×',
          'A8':'Gentler paper', 'A9':'50% mask blend', 'A10':'Local threshold S',
          'A11':'Hybrid', 'A12':'Guided on levels', 'A13':'Guided on existing OCR',
-         'A14':'Half strength', 'A15':'Guided 1×', 'A16':'Guided 4×'}
+         'A14':'Half strength', 'A15':'Guided 1×', 'A16':'Guided 4×',
+         'A17':'Early ink · soft', 'A18':'Early ink · black'}
 
 
 def parent():
@@ -59,7 +60,21 @@ def guide(gray, m, ink=1., paper=1.):
     return byte(x+x*(1-x)*np.where(direction>0,paper*direction,ink*direction))
 
 
-def variants(raw, existing, four=False):
+def early_ink(gray, m, black=False):
+    """Neutral at 1/8. Ink weight rises from 0 at 1/8 to 1 at full coverage."""
+    x=gray.astype('f')/255
+    lift=np.maximum(1-8*m,0)
+    weight=np.maximum((8*m-1)/7,0)
+    return byte(x+lift*x*(1-x)-weight*x*(1 if black else 1-x))
+
+
+def variants(raw, existing, four=False, early_only=False):
+    for name, image in _variants(raw, existing, four, early_only):
+        if not early_only or name in ('A17', 'A18'):
+            yield name, image
+
+
+def _variants(raw, existing, four, early_only):
     paper=parent()
     im=Image.fromarray(raw)
     yield 'A0',raw
@@ -83,6 +98,9 @@ def variants(raw, existing, four=False):
     m=coverage(high,2)
     del high
     yield 'A6',byte(1-m)
+    yield 'A17',early_ink(gray,m)
+    yield 'A18',early_ink(gray,m,black=True)
+    if early_only:return
     yield 'A7',guide(gray,m)
     yield 'A8',guide(gray,m,paper=.5)
     yield 'A9',byte((x+1-m)*.5)

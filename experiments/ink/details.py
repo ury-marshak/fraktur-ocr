@@ -8,7 +8,7 @@ from .tones import OUT,variants
 SAMPLES={'10':[58,151,165], '09':[56,71,18], '02':[43,138], '21':[256,470], '19':[46,240], '20':[36,104]}
 
 
-def run():
+def run(early_only=False):
     result={}
     for n,ids in SAMPLES.items():
         trace=json.loads((Path('tmp/phase-l')/('page'+n)/'trace.json').read_text())
@@ -17,7 +17,7 @@ def run():
         with Image.open(trace['source']) as im: raw=im.convert('L')
         # Derive all previews from full pages; don't threshold at crop edges.
         import numpy as np
-        for arm,image in variants(np.asarray(raw),cv2.imread(str(OUT/f'{n}-A1.png'),0)):
+        for arm,image in variants(np.asarray(raw),cv2.imread(str(OUT/f'{n}-A1.png'),0),early_only=early_only):
             for i in ids:
                 key=n+'_'+str(i)
                 row=trace['lines'][i]

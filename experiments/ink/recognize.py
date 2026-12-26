@@ -42,7 +42,7 @@ def run(dataset):
     torch.set_num_threads(4)
     models={'GP':gp.load(), 'EY':Eynollah(mx.float32), 'B24':bonn('2024-09-24'),'B25':bonn('2025-05-14')}
     anchors={k:Image.open(root/'A1'/f'{k}.png').convert('L') for k in ids}
-    for arm in ['A0','A1','A3','A7','A2','A12','A13','A14','A15','A4','A5','A6','A8','A9','A10','A11','B0','A16']:
+    for arm in ['A0','A1','A3','A7','A2','A12','A13','A14','A15','A4','A5','A6','A8','A9','A10','A11','B0','A16','A17','A18']:
         if (root/(arm+'.json')).exists():continue
         keys=ids if arm!='A16' else [k for k in ids if (root/arm/f'{k}.png').exists()]
         if not keys:continue

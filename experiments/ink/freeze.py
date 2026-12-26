@@ -29,7 +29,7 @@ def existing(page):
     return cv2.imread(paths[page] if page in paths else str(next(Path('tmp/heldout').glob(page+'*-levels.png'))),0)
 
 
-def run():
+def run(early_only=False):
     rows=json.loads(Path('tmp/expC/manifest.json').read_text())[:190]
     folder=OUT/'refs'
     folder.mkdir(exist_ok=True,parents=True)
@@ -46,7 +46,7 @@ def run():
             assert np.array_equal(apply(raw,maps[k]),cv2.imread(str(BASE/'raw'/f'{k}.png'),0)),k
             assert np.array_equal(apply(enh,maps[k]),cv2.imread(r['path'],0)),k
         start=perf_counter()
-        for arm,image in variants(raw,enh,p in ('1897','1907','1912','1919')):
+        for arm,image in variants(raw,enh,p in ('1897','1907','1912','1919'),early_only):
             times.setdefault(p,{})[arm]=perf_counter()-start
             if arm.startswith('A'):
                 dest=folder/arm
@@ -55,7 +55,7 @@ def run():
                     assert cv2.imwrite(str(dest/f'{k}.png'),apply(image,d))
             start=perf_counter()
         print(p,len(maps),round(sum(times[p].values()),2),flush=True)
-        (OUT/'timing.json').write_text(json.dumps(times,indent=1))
+        (OUT/('early-timing.json' if early_only else 'timing.json')).write_text(json.dumps(times,indent=1))
 
 
 if __name__=='__main__': run()

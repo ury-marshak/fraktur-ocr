@@ -13,7 +13,7 @@ from .tones import OUT, variants
 PAGES=('10','09','02','21','19','20')
 
 
-def run():
+def run(early_only=False):
     dest=OUT/'stress'
     dest.mkdir(exist_ok=True,parents=True)
     targets={}
@@ -39,7 +39,7 @@ def run():
                 key=n+'_'+str(r['id'])
                 targets[key]=r['text']
                 tasks.append((key,x,u,cc,stats,line))
-        for arm,image in variants(raw,gray):
+        for arm,image in variants(raw,gray,early_only=early_only):
             if not arm.startswith('A'): continue
             if n in PAGES and arm in ('A1','A3','A7','A12','A13'):
                 assert cv2.imwrite(str(OUT/f'{n}-{arm}.png'),image,[cv2.IMWRITE_PNG_COMPRESSION,1])
