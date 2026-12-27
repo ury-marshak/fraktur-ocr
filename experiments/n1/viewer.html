@@ -1,0 +1,86 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N1 · Fraktur line review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f1eb;color:#232e30;font:15px system-ui}
+header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#183b3f;color:white;padding:14px 2vw}header b{margin-right:auto;letter-spacing:.05em}
+select,button{font:inherit;border:1px solid #bcbdb6;border-radius:5px;padding:6px;background:white;color:#183b3f;cursor:pointer}button:hover{background:#d8eee7}
+main{display:grid;grid-template-columns:36% minmax(0,1fr);gap:2vw;padding:20px 2vw}aside{text-align:center}svg{display:block;width:100%;max-height:76vh;margin:12px auto;cursor:crosshair}rect{fill:#eb581b30;stroke:#d55221;stroke-width:3}rect.selected{fill:#06bfc329;stroke:#008995;stroke-width:8}
+article{background:white;border-left:4px solid #008995;padding:12px 16px;margin:14px 0;font:20px/1.4 Georgia,serif}small,figcaption{display:block;font:600 12px system-ui;letter-spacing:.05em;color:#537071}article small{margin-top:4px}figure{margin:10px 0}canvas{display:block;margin-top:4px}#strip{overflow:auto}p{font-size:13px;color:#536564}#line{margin-right:auto;font-weight:600}#mark{color:#ad4116}
+@media(max-width:850px){main{display:block}svg{max-height:40vh}}
+</style>
+<header><b>N1 &nbsp; / &nbsp; Fraktur line review</b><select id="page" aria-label="Scan"></select><span id="counts"></span></header>
+<main><aside><select id="mode" aria-label="Page treatment"></select> <label><input type="checkbox" id="boxes" checked> Show conflicts</label>
+<svg id="map" aria-label="Click a line to inspect it"><image id="scan" width="100%" height="100%"/><g id="flags"></g><rect class="selected" id="focusBox"/></svg>
+<p>Click a line · teal = selection · orange = OCR conflict</p></aside>
+<section><nav><span id="line"></span><button id="prev">←</button><button id="next">→</button><button id="conflict">Next conflict</button><select id="zoom" aria-label="Detail scale"><option value="0">Fit line</option><option value="1">100%</option><option value="2">200%</option></select></nav>
+<article><small>EYNOLLAH</small><div id="ey"></div><small>GERMAN PRINT</small><div id="gp"></div></article>
+<div id="strip"></div><p>These are the same recorded readings in every view. A3 shows the parent’s illumination normalization, not a finished Hybrid V3 page. A6 previews text coverage, not artwork treatment or permission to erase ink.</p></section></main>
+<script src="pages.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const labels={scan:'Original scan',A6:'A6 · Coverage 2×',A2:'A2 · Page levels',A3:'A3 · V3 paper normalization'};
+let page, index, images;
+pages.forEach((p,i)=>$('page').add(new Option(`${p.name} · ${p.category}`,i)));
+for(const [key,label] of Object.entries(labels)){
+  $('mode').add(new Option(label,key));
+  const figure=document.createElement('figure');
+  figure.innerHTML=`<figcaption>${label}</figcaption><canvas id="${key}Detail"></canvas>`;
+  $('strip').append(figure);
+}
+function setBox(el,[x,y,r,b]){
+  for(const [k,v] of Object.entries({x,y,width:r-x,height:b-y}))el.setAttribute(k,v);
+}
+function overview(){ $('scan').setAttribute('href',page.images[$('mode').value]); }
+function load(){
+  page=pages[+$('page').value];
+  $('map').setAttribute('viewBox',`0 0 ${page.width} ${page.height}`);
+  overview();
+  const conflicts=page.lines.filter(l=>l.conflict);
+  $('counts').textContent=`${page.lines.length} lines · ${conflicts.length} conflicts`;
+  $('conflict').disabled=!conflicts.length;
+  $('flags').replaceChildren(...conflicts.map(l=>{
+    const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    setBox(rect,l.box);return rect;
+  }));
+  images={};
+  for(const key in labels){
+    const img=images[key]=new Image();
+    img.onload=draw;img.onerror=()=>alert('Cannot load '+img.src);img.src=page.images[key];
+  }
+  select(Math.max(0,page.lines.findIndex(l=>l.conflict)));
+}
+function select(n){
+  index=(n+page.lines.length)%page.lines.length;
+  const l=page.lines[index];
+  $('line').textContent=`Line ${l.id} · ${l.conflict?'Conflict':'No conflict'}`;
+  $('ey').textContent=l.raw.eynollah;$('gp').textContent=l.raw.german_print;
+  setBox($('focusBox'),l.box);$('strip').scrollLeft=0;draw();
+}
+function draw(){
+  const [x,y,r,b]=page.lines[index].box;
+  const left=Math.max(0,x-24),top=Math.max(0,y-16);
+  const w=Math.min(page.width,r+24)-left,h=Math.min(page.height,b+16)-top;
+  const scale=+$('zoom').value||Math.min(2,$('strip').clientWidth/w);
+  for(const [key,img] of Object.entries(images)){
+    const c=$(key+'Detail');c.width=w;c.height=h;c.style.width=Math.floor(w*scale)+'px';
+    if(img.naturalWidth)c.getContext('2d').drawImage(img,left,top,w,h,0,0,w,h);
+  }
+}
+$('map').onclick=e=>{
+  const {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform($('map').getScreenCTM().inverse());
+  let best=Infinity,nearest=index;
+  page.lines.forEach(({box:[a,b,c,d]},i)=>{
+    const dist=Math.hypot(Math.max(a-x,0,x-c),Math.max(b-y,0,y-d));
+    if(dist<best){best=dist;nearest=i;}
+  });select(nearest);
+};
+$('boxes').onchange=()=>$('flags').style.display=$('boxes').checked?'':'none';
+$('prev').onclick=()=>select(index-1);$('next').onclick=()=>select(index+1);
+$('conflict').onclick=()=>{
+  for(let n=1;n<=page.lines.length;n++)if(page.lines[(index+n)%page.lines.length].conflict)return select(index+n);
+};
+$('page').onchange=load;$('mode').onchange=overview;$('zoom').onchange=draw;
+window.onresize=draw;load();
+</script>

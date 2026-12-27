@@ -2,6 +2,8 @@
 
 Run two recognizers on the same detected lines and review their disagreements. The default pipeline uses Eynollah layout with the E3 fused FP32 Metal decoder, German Print MLX FP16, and Eynollah general MLX FP32 with Rust CTC. It keeps both readings rather than picking a winner.
 
+This project focuses on OCR and, eventually, translation for 19th- and early 20th-century German Fraktur fashion and sewing magazines. Visual treatments here are provisional review aids. The sibling `../historical-pages/` project owns final visual enhancement. Keep OCR readings and geometry tied to the native scan, not to a particular rendering. See the [N1 line comparison](experiments/n1/README.md).
+
 ## Run
 
 From the repository root, after setup:
